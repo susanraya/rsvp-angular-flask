@@ -458,17 +458,7 @@ export default class Screen extends ScreenBase {
     return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(String(v || "").trim());
   }
 
-  known(v) {
-    return (
-      this.registered().indexOf(
-        String(v || "")
-          .trim()
-          .toLowerCase(),
-      ) > -1
-    );
-  }
-
-  signIn() {
+  async signIn() {
     const e = {};
     const mail = this.email().trim();
     if (!mail) e.email = "Enter the email you signed up with.";
@@ -478,16 +468,21 @@ export default class Screen extends ScreenBase {
     this.formError.set("");
     if (Object.keys(e).length) return;
     this.submitting.set(true);
-    setTimeout(() => {
+    try {
+      const { data, error } = await api.POST("/auth/login", {
+        body: { email: mail, password: this.password() },
+      });
       this.submitting.set(false);
-      if (this.known(mail) && this.password().length >= 10) {
-        this.navigate("events");
-      } else {
-        this.formError.set(
-          "Invalid email or password. Check both and try again, or reset your password.",
-        );
+      if (error || !data) {
+        this.formError.set("Invalid email or password.");
+        return;
       }
-    }, 700);
+      setSessionToken(data.session_token);
+      this.navigate("events");
+    } catch {
+      this.submitting.set(false);
+      this.formError.set("Invalid email or password.");
+    }
   }
 
   async signUp() {

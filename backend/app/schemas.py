@@ -31,6 +31,24 @@ class SignupResponse(BaseModel):
     message: str
 
 
+class LoginRequest(BaseModel):
+    """Body of POST /auth/login.
+
+    No format or length constraints: a malformed or empty email/password must still
+    reach the service and come back as the same generic invalid-credentials error,
+    never a validation error that would hint at which field was wrong.
+    """
+
+    email: str
+    password: str
+
+
+class LoginResponse(BaseModel):
+    """Successful result of POST /auth/login."""
+
+    session_token: str
+
+
 class ErrorOut(BaseModel):
     """Body of every error response the API returns."""
 

@@ -9,15 +9,27 @@ API spec; the behaviour does not exist yet.
 from flask_openapi3 import APIBlueprint
 from pydantic import BaseModel
 
+from app.auth.service import InvalidCredentialsError, login_organiser
+from app.database import SessionLocal
+from app.errors import INVALID_CREDENTIALS
+from app.schemas import ErrorOut, LoginRequest, LoginResponse
 from app.stubs import not_implemented
 
 bp = APIBlueprint("api", __name__)
 
 
-@bp.post("/auth/login")
-def post_auth_login() -> dict[str, str]:
+@bp.post("/auth/login", responses={200: LoginResponse, 401: ErrorOut})
+def post_auth_login(body: LoginRequest):
     """Authenticate and issue an opaque session token in the body."""
-    return not_implemented("POST /auth/login")
+    with SessionLocal() as db:
+        try:
+            session = login_organiser(db, body.email, body.password)
+        except InvalidCredentialsError:
+            return INVALID_CREDENTIALS, 401
+
+        response = LoginResponse(session_token=session.token)
+
+    return response.model_dump(), 200
 
 
 @bp.post("/auth/logout")

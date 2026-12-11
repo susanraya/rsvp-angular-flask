@@ -8,3 +8,8 @@ EMAIL_ALREADY_REGISTERED = {
     "code": "EMAIL_ALREADY_REGISTERED",
     "message": "An account with this email already exists.",
 }
+
+INVALID_CREDENTIALS = {
+    "code": "INVALID_CREDENTIALS",
+    "message": "Invalid email or password.",
+}

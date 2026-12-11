@@ -1,4 +1,4 @@
-"""Unit tests for app.auth.service.signup_organiser."""
+"""Unit tests for app.auth.service.signup_organiser and login_organiser."""
 
 import secrets
 
@@ -6,9 +6,15 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.auth.service import EmailAlreadyRegisteredError, signup_organiser
+from app.auth.service import (
+    EmailAlreadyRegisteredError,
+    InvalidCredentialsError,
+    login_organiser,
+    signup_organiser,
+)
 from app.database import Base
 from app.models import Organiser  # noqa: F401 -- registers the table on Base
+from app.models import Session as SessionModel  # noqa: F401 -- registers the table on Base
 
 
 @pytest.fixture()
@@ -66,3 +72,64 @@ def test_ac002_rejects_duplicate_email_regardless_of_case(db_session):
 
     with pytest.raises(EmailAlreadyRegisteredError):
         signup_organiser(db_session, "Bob@Example.com", pw2)
+
+
+def test_ac004_logs_in_with_correct_credentials_and_issues_a_session(db_session):
+    pw = secrets.token_urlsafe(16)
+    signup_organiser(db_session, "dana@example.com", pw)
+
+    session = login_organiser(db_session, "dana@example.com", pw)
+
+    assert session.token
+    assert pw not in session.token
+    rows = db_session.query(SessionModel).filter(SessionModel.token == session.token).all()
+    assert len(rows) == 1
+
+
+def test_ac004_logs_in_regardless_of_email_case_and_whitespace(db_session):
+    pw = secrets.token_urlsafe(16)
+    signup_organiser(db_session, "dana2@example.com", pw)
+
+    session = login_organiser(db_session, "  Dana2@Example.com  ", pw)
+
+    assert session.token
+
+
+def test_ac005_rejects_wrong_password_generically(db_session):
+    pw = secrets.token_urlsafe(16)
+    wrong_pw = secrets.token_urlsafe(16)
+    signup_organiser(db_session, "erin@example.com", pw)
+
+    with pytest.raises(InvalidCredentialsError):
+        login_organiser(db_session, "erin@example.com", wrong_pw)
+
+
+def test_ac005_rejects_unknown_email_with_the_same_error(db_session):
+    with pytest.raises(InvalidCredentialsError):
+        login_organiser(db_session, "doesntexist@example.com", "AnyPass!23")
+
+
+def test_ac005_rejects_missing_password(db_session):
+    pw = secrets.token_urlsafe(16)
+    signup_organiser(db_session, "frank@example.com", pw)
+
+    with pytest.raises(InvalidCredentialsError):
+        login_organiser(db_session, "frank@example.com", "")
+
+
+def test_ac005_rejects_missing_email(db_session):
+    pw = secrets.token_urlsafe(16)
+    signup_organiser(db_session, "grace@example.com", pw)
+
+    with pytest.raises(InvalidCredentialsError):
+        login_organiser(db_session, "", pw)
+
+
+def test_ac005_no_session_created_on_failed_login(db_session):
+    pw = secrets.token_urlsafe(16)
+    signup_organiser(db_session, "hank@example.com", pw)
+
+    with pytest.raises(InvalidCredentialsError):
+        login_organiser(db_session, "hank@example.com", secrets.token_urlsafe(16))
+
+    assert db_session.query(SessionModel).count() == 0

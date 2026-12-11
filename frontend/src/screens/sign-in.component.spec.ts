@@ -1,7 +1,8 @@
-import { provideRouter } from "@angular/router";
+import { Router, provideRouter } from "@angular/router";
 import { TestBed } from "@angular/core/testing";
 
 import { api } from "@/api/client";
+import { getSessionToken, clearSessionToken } from "@/lib/api";
 
 import Screen from "./sign-in.component";
 
@@ -15,6 +16,65 @@ function setup() {
   fixture.detectChanges();
   return fixture;
 }
+
+describe("Organiser sign-in", () => {
+  const password = () => `pw-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}1`;
+
+  beforeEach(() => {
+    vi.mocked(api.POST).mockReset();
+    clearSessionToken();
+  });
+
+  it("[AC-004] signs the organiser in, stores the session token and navigates to the events dashboard", async () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, "navigateByUrl");
+
+    const email = `organiser.${crypto.randomUUID()}@example.com`;
+    const pw = password();
+    const token = `session-${crypto.randomUUID()}`;
+    vi.mocked(api.POST).mockResolvedValue({
+      data: { session_token: token },
+      error: undefined,
+      response: { status: 200 },
+    });
+
+    component.email.set(email);
+    component.password.set(pw);
+    await component.signIn();
+    await fixture.whenStable();
+
+    expect(api.POST).toHaveBeenCalledWith("/auth/login", { body: { email, password: pw } });
+    expect(getSessionToken()).toBe(token);
+    expect(navigateSpy).toHaveBeenCalled();
+  });
+
+  it("[AC-005] shows the generic invalid email or password message and does not sign in on bad credentials", async () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, "navigateByUrl");
+
+    const email = `organiser.${crypto.randomUUID()}@example.com`;
+    const pw = password();
+    vi.mocked(api.POST).mockResolvedValue({
+      data: undefined,
+      error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password." },
+      response: { status: 401 },
+    });
+
+    component.email.set(email);
+    component.password.set(pw);
+    await component.signIn();
+    await fixture.whenStable();
+
+    expect(component.formError()).toBe("Invalid email or password.");
+    expect(fixture.nativeElement.textContent).toContain("Invalid email or password.");
+    expect(getSessionToken()).toBeNull();
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+});
 
 describe("Organiser sign-up", () => {
   const password = () => `pw-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}1`;

@@ -28,4 +28,15 @@ class Organiser(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
 
-__all__ = ["Base", "Organiser"]
+class Session(Base):
+    """An opaque session token issued to an organiser on successful login."""
+
+    __tablename__ = "sessions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    token: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    organiser_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+__all__ = ["Base", "Organiser", "Session"]

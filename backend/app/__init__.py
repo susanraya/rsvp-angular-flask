@@ -13,6 +13,7 @@ from flask_openapi3 import Info, OpenAPI
 
 from app import models  # noqa: F401 -- imported so the tables register before create_all
 from app.database import Base, engine
+from app.routes.api import bp as api_bp
 from app.routes.auth import bp as auth_bp
 
 
@@ -31,6 +32,7 @@ def create_app() -> OpenAPI:
     Base.metadata.create_all(bind=engine)
 
     app.register_api(auth_bp)
+    app.register_api(api_bp)
 
     @app.get("/health")
     def health() -> dict[str, object]:
