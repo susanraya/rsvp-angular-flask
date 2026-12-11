@@ -29,10 +29,20 @@ def _utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+def _clean_env_value(raw: str) -> str:
+    """Strip whitespace and, if present, the `<...>` placeholder wrapping left over
+    from an unedited `.env.example` value, so a stray template marker never breaks
+    parsing of an otherwise valid setting."""
+    value = raw.strip()
+    if value.startswith("<") and value.endswith(">"):
+        value = value[1:-1].strip()
+    return value
+
+
 def _inactivity_minutes() -> float:
     """The configured inactivity expiry, read at call time so it can be overridden
     per environment (and per test) without restarting the process."""
-    return float(os.getenv("SESSION_INACTIVITY_MINUTES", "30"))
+    return float(_clean_env_value(os.getenv("SESSION_INACTIVITY_MINUTES", "30")))
 
 
 def _as_aware(value: datetime) -> datetime:

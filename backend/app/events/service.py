@@ -13,10 +13,21 @@ from sqlalchemy.orm import Session
 from app.models import Event
 
 
+def _clean_env_value(raw: str) -> str:
+    """Strip whitespace and, if present, the `<...>` placeholder wrapping left over
+    from an unedited `.env.example` value, so a stray template marker never leaks
+    into a URL built from an otherwise valid setting."""
+    value = raw.strip()
+    if value.startswith("<") and value.endswith(">"):
+        value = value[1:-1].strip()
+    return value
+
+
 def _public_base_url() -> str:
     """The base URL the public RSVP link is built on, read at call time so it can
     be overridden per environment (and per test) without restarting the process."""
-    return os.getenv("PUBLIC_BASE_URL", "http://localhost:5173").rstrip("/")
+    raw = os.getenv("PUBLIC_BASE_URL", "http://localhost:5173")
+    return _clean_env_value(raw).rstrip("/")
 
 
 def build_public_rsvp_link(public_token: str) -> str:
