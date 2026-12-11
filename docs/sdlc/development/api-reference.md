@@ -7,7 +7,23 @@ _No routes found._
 <!-- sdlc:auto:end endpoints -->
 
 <!-- sdlc:auto:start drift -->
-_Code matches the designed API._
+**Designed but missing:**
+
+- DELETE /events/{id}/guests/{rsvp_id}
+- GET /events
+- GET /events/{id}
+- GET /events/{id}/guests.csv
+- GET /public/events/{public_token}
+- PATCH /events/{id}
+- POST /auth/login
+- POST /auth/logout
+- POST /auth/password-reset/confirm
+- POST /auth/password-reset/request
+- POST /auth/signup
+- POST /events
+- POST /events/{id}/cancel
+- POST /public/events/{public_token}/rsvps
+- POST /public/rsvps/cancel
 <!-- sdlc:auto:end drift -->
 
 <!-- sdlc:auto:start source -->

@@ -7,7 +7,12 @@ Pushes to `main` run `.github/workflows/deploy.yml`, which builds the API image 
 <!-- sdlc:auto:end how-it-deploys -->
 
 <!-- sdlc:auto:start environments -->
-_No environments recorded._
+| Name | Service | Runtime | Scaling | Environment |
+|---|---|---|---|---|
+| Angular SPA host | S3 static website served over CloudFront | Static Angular 22 build | CDN edge, effectively unlimited | dev |
+| Flask API | AWS App Runner (or single EC2/ECS task) | Python 3.12 with gunicorn + Flask 3.0 | 1 small instance, scale to a few on load | dev |
+| PostgreSQL | Amazon RDS for PostgreSQL 16 | PostgreSQL 16 | Single db.t-class instance, storage autoscaling | dev |
+| SendGrid | SendGrid transactional email API | SaaS | Provider-managed | dev |
 <!-- sdlc:auto:end environments -->
 
 <!-- sdlc:auto:start live -->
@@ -15,5 +20,14 @@ _Not deployed yet._
 <!-- sdlc:auto:end live -->
 
 <!-- sdlc:auto:start topology -->
-_No deployment topology recorded._
+```mermaid
+graph LR
+  n_Angular_SPA_host["Angular SPA host<br/>S3 static website served over CloudFront"]
+  n_Flask_API["Flask API<br/>AWS App Runner (or single EC2/ECS task)"]
+  n_PostgreSQL["PostgreSQL<br/>Amazon RDS for PostgreSQL 16"]
+  n_SendGrid["SendGrid<br/>SendGrid transactional email API"]
+  n_Angular_SPA_host -->|"HTTPS"| n_Flask_API
+  n_Flask_API -->|"TLS (PostgreSQL wire protocol)"| n_PostgreSQL
+  n_Flask_API -->|"HTTPS"| n_SendGrid
+```
 <!-- sdlc:auto:end topology -->

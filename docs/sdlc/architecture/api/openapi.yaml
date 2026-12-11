@@ -2,6 +2,437 @@
 openapi: 3.1.0
 info:
   title: rsvp angular flask
-  version: architecture-v0
+  version: architecture-v1
   description: Designed API from the approved architecture (not extracted from code).
-paths: {}
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate and issue an opaque session token in the body.
+      description: Authenticate and issue an opaque session token in the body.
+      operationId: post_auth_login
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{email, password}'
+      responses:
+        '200':
+          description: 200 {token, expires_at} or 401 invalid email or password
+  /auth/logout:
+    post:
+      summary: Revoke the current session token server-side.
+      description: Revoke the current session token server-side.
+      operationId: post_auth_logout
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: empty
+      responses:
+        '200':
+          description: '204'
+      security:
+      - bearerAuth: []
+  /auth/password-reset/confirm:
+    post:
+      summary: Set a new password using a valid, unused reset token; invalidates the
+        token.
+      description: Set a new password using a valid, unused reset token; invalidates
+        the token.
+      operationId: post_auth_password_reset_confirm
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{token, new_password}'
+      responses:
+        '200':
+          description: 200 or 400 invalid or expired token or 422 validation
+  /auth/password-reset/request:
+    post:
+      summary: Send a time-limited reset link; always returns the same message to
+        avoid disclosing account existence.
+      description: Send a time-limited reset link; always returns the same message
+        to avoid disclosing account existence.
+      operationId: post_auth_password_reset_request
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{email}'
+      responses:
+        '200':
+          description: 200 generic confirmation
+  /auth/signup:
+    post:
+      summary: Create an organiser account; rejects duplicate email and weak passwords.
+      description: Create an organiser account; rejects duplicate email and weak passwords.
+      operationId: post_auth_signup
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{email, password}'
+      responses:
+        '200':
+          description: 201 {organiser_id, token} or 409 email already registered or
+            422 validation
+  /events:
+    get:
+      summary: List only the caller's own events with confirmed counts.
+      description: List only the caller's own events with confirmed counts.
+      operationId: get_events
+      parameters: []
+      responses:
+        '200':
+          description: 200 [event with count]
+      security:
+      - bearerAuth: []
+    post:
+      summary: Create an event owned by the caller and generate its public RSVP link.
+      description: Create an event owned by the caller and generate its public RSVP
+        link.
+      operationId: post_events
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{name, event_date, place, max_guests}'
+      responses:
+        '200':
+          description: 201 {event, public_url} or 422 validation
+      security:
+      - bearerAuth: []
+  /events/{id}:
+    get:
+      summary: Get one owned event with guest list and running count.
+      description: Get one owned event with guest list and running count.
+      operationId: get_events_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 200 {event, guests, count} or 403/404
+      security:
+      - bearerAuth: []
+    patch:
+      summary: Edit an owned event; refuses a max below current confirmed count.
+      description: Edit an owned event; refuses a max below current confirmed count.
+      operationId: patch_events_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{name?, event_date?, place?, max_guests?}'
+      responses:
+        '200':
+          description: 200 or 409 max below confirmed count or 403/404 or 422
+      security:
+      - bearerAuth: []
+  /events/{id}/cancel:
+    post:
+      summary: Cancel an owned event after confirmation; emails all confirmed guests.
+      description: Cancel an owned event after confirmation; emails all confirmed
+        guests.
+      operationId: post_events_id_cancel
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{confirm:true}'
+      responses:
+        '200':
+          description: 200 or 403/404
+      security:
+      - bearerAuth: []
+  /events/{id}/guests.csv:
+    get:
+      summary: Download the owned event's confirmed guest list as CSV (headers only
+        if empty).
+      description: Download the owned event's confirmed guest list as CSV (headers
+        only if empty).
+      operationId: get_events_id_guests_csv
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 200 text/csv or 403/404
+      security:
+      - bearerAuth: []
+  /events/{id}/guests/{rsvp_id}:
+    delete:
+      summary: Remove a confirmed guest from an owned event, free the spot and email
+        the guest.
+      description: Remove a confirmed guest from an owned event, free the spot and
+        email the guest.
+      operationId: delete_events_id_guests_rsvp_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: rsvp_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 204 or 403/404
+      security:
+      - bearerAuth: []
+  /public/events/{public_token}:
+    get:
+      summary: Public event view for guests; shows unavailable if cancelled or missing.
+      description: Public event view for guests; shows unavailable if cancelled or
+        missing.
+      operationId: get_public_events_public_token
+      parameters:
+      - name: public_token
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 200 {name, date, place, spots_remaining} or 404/410 unavailable
+  /public/events/{public_token}/rsvps:
+    post:
+      summary: Record a guest RSVP, enforcing capacity and per-event email uniqueness
+        atomically, then send a confirmation email.
+      description: Record a guest RSVP, enforcing capacity and per-event email uniqueness
+        atomically, then send a confirmation email.
+      operationId: post_public_events_public_token_rsvps
+      parameters:
+      - name: public_token
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{name, email}'
+      responses:
+        '200':
+          description: 201 or 409 full or 409 already RSVPd or 410 unavailable or
+            422 validation
+  /public/rsvps/cancel:
+    post:
+      summary: Cancel an RSVP via its tokenised link, freeing the spot.
+      description: Cancel an RSVP via its tokenised link, freeing the spot.
+      operationId: post_public_rsvps_cancel
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{cancel_token}'
+      responses:
+        '200':
+          description: 200 or 400 link no longer valid
+      security:
+      - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    organisers:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        password_hash:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - email
+      - password_hash
+      - created_at
+    events:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        organiser_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        event_date:
+          type: string
+          format: date
+        place:
+          type: string
+        max_guests:
+          type: integer
+        status:
+          type: string
+        public_token:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - organiser_id
+      - name
+      - event_date
+      - place
+      - max_guests
+      - status
+      - public_token
+      - created_at
+    rsvps:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        guest_name:
+          type: string
+        guest_email:
+          type: string
+        status:
+          type: string
+        cancel_token:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        cancelled_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - event_id
+      - guest_name
+      - guest_email
+      - status
+      - cancel_token
+      - created_at
+    sessions:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        organiser_id:
+          type: string
+          format: uuid
+        token_hash:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - organiser_id
+      - token_hash
+      - expires_at
+      - created_at
+    password_reset_tokens:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        organiser_id:
+          type: string
+          format: uuid
+        token_hash:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        used_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - organiser_id
+      - token_hash
+      - expires_at
+      - created_at
+    email_log:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        recipient:
+          type: string
+        email_type:
+          type: string
+        status:
+          type: string
+        error_detail:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - recipient
+      - email_type
+      - status
+      - created_at
