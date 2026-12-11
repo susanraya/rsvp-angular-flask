@@ -64,6 +64,39 @@ class ErrorOut(BaseModel):
     message: str
 
 
+class PasswordResetRequestRequest(BaseModel):
+    """Body of POST /auth/password-reset/request."""
+
+    email: EmailStr
+
+
+class PasswordResetRequestResponse(BaseModel):
+    """Successful result of POST /auth/password-reset/request.
+
+    Returned identically whether or not the email belongs to a registered account, so
+    account existence is never disclosed (AC-007).
+    """
+
+    message: str
+
+
+class PasswordResetConfirmRequest(BaseModel):
+    """Body of POST /auth/password-reset/confirm."""
+
+    token: str
+    new_password: str = Field(
+        min_length=8,
+        max_length=72,
+        description="Minimum 8 characters.",
+    )
+
+
+class PasswordResetConfirmResponse(BaseModel):
+    """Successful result of POST /auth/password-reset/confirm."""
+
+    message: str
+
+
 class EventCreateRequest(BaseModel):
     """Body of POST /events.
 

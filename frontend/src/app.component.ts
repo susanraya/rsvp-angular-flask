@@ -2,6 +2,7 @@ import { Component } from "@angular/core";
 import { RouterLink, RouterLinkActive, RouterOutlet, type Routes } from "@angular/router";
 
 import SignInScreen from "@/screens/sign-in.component";
+import ResetPasswordScreen from "@/screens/reset-password.component";
 import EventsScreen from "@/screens/events.component";
 import CreateEventScreen from "@/screens/create-event.component";
 import EventDetailScreen from "@/screens/event-detail.component";
@@ -82,6 +83,7 @@ export class AppShellComponent {
 // Screens shown before sign-in, or hidden from the menu, are routed outside it.
 export const routes: Routes = [
   { path: "sign-in", component: SignInScreen },
+  { path: "reset-password", component: ResetPasswordScreen },
   {
     path: "",
     component: AppShellComponent,

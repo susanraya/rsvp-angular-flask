@@ -56,6 +56,102 @@
         }
       }
     },
+    "/auth/password-reset/request": {
+      "post": {
+        "tags": [
+          "default"
+        ],
+        "summary": "Send a time-limited reset link; always returns the same message to avoid disclosing",
+        "description": "account existence.",
+        "operationId": "auth_post_auth_password_reset_request_auth_password_reset_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetRequestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ValidationErrorModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/password-reset/confirm": {
+      "post": {
+        "tags": [
+          "default"
+        ],
+        "summary": "Set a new password using a valid, unused reset token; invalidates the token.",
+        "operationId": "auth_post_auth_password_reset_confirm_auth_password_reset_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetConfirmResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/login": {
       "post": {
         "tags": [
@@ -139,55 +235,6 @@
               }
             }
           },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ValidationErrorModel"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/password-reset/request": {
-      "post": {
-        "tags": [
-          "default"
-        ],
-        "summary": "Send a time-limited reset link; always returns the same message to avoid disclosing",
-        "description": "account existence.",
-        "operationId": "api_post_auth_password_reset_request_auth_password_reset_request_post",
-        "responses": {
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ValidationErrorModel"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/password-reset/confirm": {
-      "post": {
-        "tags": [
-          "default"
-        ],
-        "summary": "Set a new password using a valid, unused reset token; invalidates the token.",
-        "operationId": "api_post_auth_password_reset_confirm_auth_password_reset_confirm_post",
-        "responses": {
           "422": {
             "description": "Unprocessable Entity",
             "content": {
@@ -659,6 +706,71 @@
           }
         },
         "description": "Body of POST /auth/signup."
+      },
+      "PasswordResetRequestResponse": {
+        "title": "PasswordResetRequestResponse",
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "description": "Successful result of POST /auth/password-reset/request.\n\nReturned identically whether or not the email belongs to a registered account, so\naccount existence is never disclosed (AC-007)."
+      },
+      "PasswordResetRequestRequest": {
+        "title": "PasswordResetRequestRequest",
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "description": "Body of POST /auth/password-reset/request."
+      },
+      "PasswordResetConfirmResponse": {
+        "title": "PasswordResetConfirmResponse",
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "description": "Successful result of POST /auth/password-reset/confirm."
+      },
+      "PasswordResetConfirmRequest": {
+        "title": "PasswordResetConfirmRequest",
+        "required": [
+          "token",
+          "new_password"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "new_password": {
+            "title": "New Password",
+            "maxLength": 72,
+            "minLength": 8,
+            "type": "string",
+            "description": "Minimum 8 characters."
+          }
+        },
+        "description": "Body of POST /auth/password-reset/confirm."
       },
       "LoginResponse": {
         "title": "LoginResponse",

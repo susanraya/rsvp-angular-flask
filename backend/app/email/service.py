@@ -22,6 +22,7 @@ PLACEHOLDER_API_KEY = "<transactional-email-api-key>"
 CONFIRMATION = "confirmation"
 CANCELLATION = "cancellation"
 NOTIFICATION = "notification"
+PASSWORD_RESET = "password_reset"
 
 _SENT = "sent"
 _FAILED = "failed"
@@ -186,6 +187,25 @@ def send_cancellation_email(
         email_type=CANCELLATION,
         subject=f"{event_name} has been cancelled",
         body=f"{event_name} has been cancelled by its organiser.",
+        dispatch=dispatch,
+    )
+
+
+def send_password_reset_email(
+    db: Session,
+    *,
+    recipient_email: str,
+    reset_link: str,
+    dispatch: DispatchFn | None = None,
+) -> EmailLog:
+    """Send a time-limited password reset link to an organiser (AC-006)."""
+    return send_email(
+        db,
+        event_id=None,
+        recipient_email=recipient_email,
+        email_type=PASSWORD_RESET,
+        subject="Reset your password",
+        body=f"Use this link to reset your password: {reset_link}",
         dispatch=dispatch,
     )
 

@@ -21,6 +21,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/password-reset/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a time-limited reset link; always returns the same message to avoid disclosing
+         * @description account existence.
+         */
+        post: operations["auth_post_auth_password_reset_request_auth_password_reset_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password-reset/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a new password using a valid, unused reset token; invalidates the token. */
+        post: operations["auth_post_auth_password_reset_confirm_auth_password_reset_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -52,43 +89,6 @@ export interface paths {
          * @description <br/>The token to revoke is the caller's own Authorization bearer, never a body field.
          */
         post: operations["api_post_auth_logout_auth_logout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/password-reset/request": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Send a time-limited reset link; always returns the same message to avoid disclosing
-         * @description account existence.
-         */
-        post: operations["api_post_auth_password_reset_request_auth_password_reset_request_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/password-reset/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Set a new password using a valid, unused reset token; invalidates the token. */
-        post: operations["api_post_auth_password_reset_confirm_auth_password_reset_confirm_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -307,6 +307,49 @@ export interface components {
             password: string;
         };
         /**
+         * PasswordResetRequestResponse
+         * @description Successful result of POST /auth/password-reset/request.
+         *
+         *     Returned identically whether or not the email belongs to a registered account, so
+         *     account existence is never disclosed (AC-007).
+         */
+        PasswordResetRequestResponse: {
+            /** Message */
+            message: string;
+        };
+        /**
+         * PasswordResetRequestRequest
+         * @description Body of POST /auth/password-reset/request.
+         */
+        PasswordResetRequestRequest: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
+        /**
+         * PasswordResetConfirmResponse
+         * @description Successful result of POST /auth/password-reset/confirm.
+         */
+        PasswordResetConfirmResponse: {
+            /** Message */
+            message: string;
+        };
+        /**
+         * PasswordResetConfirmRequest
+         * @description Body of POST /auth/password-reset/confirm.
+         */
+        PasswordResetConfirmRequest: {
+            /** Token */
+            token: string;
+            /**
+             * New Password
+             * @description Minimum 8 characters.
+             */
+            new_password: string;
+        };
+        /**
          * LoginResponse
          * @description Successful result of POST /auth/login.
          */
@@ -474,6 +517,81 @@ export interface operations {
             };
         };
     };
+    auth_post_auth_password_reset_request_auth_password_reset_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordResetRequestResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorModel"][];
+                };
+            };
+        };
+    };
+    auth_post_auth_password_reset_confirm_auth_password_reset_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordResetConfirmResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     api_post_auth_login_auth_login_post: {
         parameters: {
             query?: never;
@@ -543,46 +661,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationErrorModel"][];
-                };
-            };
-        };
-    };
-    api_post_auth_password_reset_request_auth_password_reset_request_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationErrorModel"][];
-                };
-            };
-        };
-    };
-    api_post_auth_password_reset_confirm_auth_password_reset_confirm_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
             /** @description Unprocessable Entity */
             422: {
                 headers: {

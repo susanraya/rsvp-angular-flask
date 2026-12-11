@@ -46,6 +46,24 @@ class Session(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
 
 
+class PasswordResetToken(Base):
+    """A time-limited, single-use token issued to reset one organiser's password.
+
+    `expires_at` bounds how long the link is valid; `used_at` is set once, when
+    the token is consumed to set a new password, so it can never be reused
+    (AC-008, NFR-004).
+    """
+
+    __tablename__ = "password_reset_tokens"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    organiser_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    token: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+
+
 class Event(Base):
     """An event created by an organiser, with a generated public RSVP token."""
 
@@ -84,4 +102,4 @@ class EmailLog(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
 
-__all__ = ["Base", "EmailLog", "Event", "Organiser", "Session"]
+__all__ = ["Base", "EmailLog", "Event", "Organiser", "PasswordResetToken", "Session"]

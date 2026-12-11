@@ -36,6 +36,9 @@ without activity before it must log in again; it defaults to 30 when unset.
 `PUBLIC_BASE_URL` is the base URL an event's public, no-login RSVP link is built
 on; it defaults to `http://localhost:5173` (the frontend dev server) when unset.
 
+`PASSWORD_RESET_TOKEN_MINUTES` controls how long a password reset link stays
+valid before it expires; it defaults to 60 when unset.
+
 `SENDGRID_API_KEY` is the API key for the transactional email provider
 (SendGrid) that sends every confirmation, cancellation and guest-removal
 notification email. It ships as the placeholder `<transactional-email-api-key>`;

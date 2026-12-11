@@ -1,19 +1,28 @@
 """Unit tests for app.auth.service.signup_organiser and login_organiser."""
 
 import secrets
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from werkzeug.security import check_password_hash
 
 from app.auth.service import (
     EmailAlreadyRegisteredError,
+    ExpiredResetTokenError,
     InvalidCredentialsError,
+    InvalidResetTokenError,
+    confirm_password_reset,
     login_organiser,
+    request_password_reset,
     signup_organiser,
 )
 from app.database import Base
-from app.models import Organiser  # noqa: F401 -- registers the table on Base
+from app.models import (
+    Organiser,  # noqa: F401 -- registers the table on Base
+    PasswordResetToken,
+)
 from app.models import Session as SessionModel  # noqa: F401 -- registers the table on Base
 
 
@@ -133,3 +142,124 @@ def test_ac005_no_session_created_on_failed_login(db_session):
         login_organiser(db_session, "hank@example.com", secrets.token_urlsafe(16))
 
     assert db_session.query(SessionModel).count() == 0
+
+
+def _recorded_dispatches(store):
+    def dispatch(api_key, to_email, subject, body):
+        store.append((to_email, subject, body))
+
+    return dispatch
+
+
+def test_ac006_requests_a_reset_link_for_a_registered_email_and_sends_it(db_session, monkeypatch):
+    monkeypatch.setenv("SENDGRID_API_KEY", "a-real-key")
+    pw = secrets.token_urlsafe(16)
+    signup_organiser(db_session, "alice@example.com", pw)
+    sent = []
+
+    reset_token = request_password_reset(
+        db_session, "alice@example.com", dispatch=_recorded_dispatches(sent)
+    )
+
+    assert reset_token is not None
+    assert reset_token.used_at is None
+    rows = (
+        db_session.query(PasswordResetToken)
+        .filter(PasswordResetToken.organiser_id == reset_token.organiser_id)
+        .all()
+    )
+    assert len(rows) == 1
+    assert len(sent) == 1
+    assert sent[0][0] == "alice@example.com"
+    assert reset_token.token in sent[0][2]
+
+
+def test_ac007_requesting_reset_for_unregistered_email_creates_no_token_and_sends_no_email(
+    db_session,
+):
+    sent = []
+
+    result = request_password_reset(
+        db_session, "ghost@example.com", dispatch=_recorded_dispatches(sent)
+    )
+
+    assert result is None
+    assert db_session.query(PasswordResetToken).count() == 0
+    assert sent == []
+
+
+def test_ac008_confirms_with_a_valid_token_and_updates_the_password_hash(db_session):
+    old_pw = secrets.token_urlsafe(16)
+    new_pw = secrets.token_urlsafe(16)
+    organiser = signup_organiser(db_session, "erin@example.com", old_pw)
+    reset_token = PasswordResetToken(
+        organiser_id=organiser.id,
+        token=secrets.token_urlsafe(32),
+        expires_at=datetime.now(UTC) + timedelta(hours=1),
+    )
+    db_session.add(reset_token)
+    db_session.commit()
+    db_session.refresh(reset_token)
+
+    updated = confirm_password_reset(db_session, reset_token.token, new_pw)
+
+    assert check_password_hash(updated.password_hash, new_pw)
+    assert not check_password_hash(updated.password_hash, old_pw)
+    db_session.refresh(reset_token)
+    assert reset_token.used_at is not None
+
+
+def test_ac008_a_used_token_cannot_be_reused(db_session):
+    old_pw = secrets.token_urlsafe(16)
+    new_pw = secrets.token_urlsafe(16)
+    another_pw = secrets.token_urlsafe(16)
+    organiser = signup_organiser(db_session, "fiona@example.com", old_pw)
+    reset_token = PasswordResetToken(
+        organiser_id=organiser.id,
+        token=secrets.token_urlsafe(32),
+        expires_at=datetime.now(UTC) + timedelta(hours=1),
+    )
+    db_session.add(reset_token)
+    db_session.commit()
+    db_session.refresh(reset_token)
+
+    confirm_password_reset(db_session, reset_token.token, new_pw)
+
+    with pytest.raises(InvalidResetTokenError):
+        confirm_password_reset(db_session, reset_token.token, another_pw)
+
+    db_session.refresh(organiser)
+    assert check_password_hash(organiser.password_hash, new_pw)
+    assert not check_password_hash(organiser.password_hash, another_pw)
+
+
+def test_ac008_an_expired_token_is_rejected_and_password_is_unchanged(db_session):
+    old_pw = secrets.token_urlsafe(16)
+    new_pw = secrets.token_urlsafe(16)
+    organiser = signup_organiser(db_session, "george@example.com", old_pw)
+    reset_token = PasswordResetToken(
+        organiser_id=organiser.id,
+        token=secrets.token_urlsafe(32),
+        expires_at=datetime.now(UTC) - timedelta(hours=1),
+    )
+    db_session.add(reset_token)
+    db_session.commit()
+    db_session.refresh(reset_token)
+
+    with pytest.raises(ExpiredResetTokenError):
+        confirm_password_reset(db_session, reset_token.token, new_pw)
+
+    db_session.refresh(organiser)
+    assert check_password_hash(organiser.password_hash, old_pw)
+
+
+def test_ac008_a_non_existent_token_is_rejected_and_password_is_unchanged(db_session):
+    old_pw = secrets.token_urlsafe(16)
+    new_pw = secrets.token_urlsafe(16)
+    organiser = signup_organiser(db_session, "julia@example.com", old_pw)
+
+    with pytest.raises(InvalidResetTokenError):
+        confirm_password_reset(db_session, "tok-invalid-999", new_pw)
+
+    db_session.refresh(organiser)
+    assert check_password_hash(organiser.password_hash, old_pw)

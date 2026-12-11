@@ -18,3 +18,13 @@ UNAUTHORIZED = {
     "code": "UNAUTHORIZED",
     "message": "Session is missing, invalid, or expired. Please log in again.",
 }
+
+PASSWORD_RESET_INVALID_TOKEN = {
+    "code": "PASSWORD_RESET_INVALID_TOKEN",
+    "message": "This password reset link is invalid or has already been used.",
+}
+
+PASSWORD_RESET_TOKEN_EXPIRED = {
+    "code": "PASSWORD_RESET_TOKEN_EXPIRED",
+    "message": "This password reset link has expired.",
+}

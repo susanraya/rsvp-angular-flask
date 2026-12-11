@@ -64,19 +64,6 @@ def post_auth_logout():
     return LogoutResponse(message="Signed out.").model_dump(), 200
 
 
-@bp.post("/auth/password-reset/request")
-def post_auth_password_reset_request() -> dict[str, str]:
-    """Send a time-limited reset link; always returns the same message to avoid disclosing
-    account existence."""
-    return not_implemented("POST /auth/password-reset/request")
-
-
-@bp.post("/auth/password-reset/confirm")
-def post_auth_password_reset_confirm() -> dict[str, str]:
-    """Set a new password using a valid, unused reset token; invalidates the token."""
-    return not_implemented("POST /auth/password-reset/confirm")
-
-
 @bp.post("/events", responses={201: EventOut, 401: ErrorOut, 422: ErrorOut})
 def post_events(body: EventCreateRequest):
     """Create an event owned by the caller and generate its public RSVP link."""

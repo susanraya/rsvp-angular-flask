@@ -103,6 +103,129 @@ describe("Organiser sign-in", () => {
   });
 });
 
+describe("Password reset request", () => {
+  beforeEach(() => {
+    vi.mocked(api.POST).mockReset();
+  });
+
+  it("[AC-006] sends the reset email and shows the uniform confirmation message for a registered email", async () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+    component.startReset();
+    await fixture.whenStable();
+
+    const email = `organiser.${crypto.randomUUID()}@example.com`;
+    vi.mocked(api.POST).mockResolvedValue({
+      data: { message: "If that email has an account, a reset link is on its way." },
+      error: undefined,
+      response: { status: 200 },
+    });
+
+    component.resetEmail.set(email);
+    await component.requestReset();
+    await fixture.whenStable();
+
+    expect(api.POST).toHaveBeenCalledWith("/auth/password-reset/request", {
+      body: { email },
+    });
+    expect(component.view()).toBe("reset-sent");
+    expect(fixture.nativeElement.textContent).toContain("Check your inbox");
+  });
+
+  it("[AC-007] shows the same confirmation message for an email that is not registered", async () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+    component.startReset();
+    await fixture.whenStable();
+
+    const email = `unknown.${crypto.randomUUID()}@example.com`;
+    vi.mocked(api.POST).mockResolvedValue({
+      data: { message: "If that email has an account, a reset link is on its way." },
+      error: undefined,
+      response: { status: 200 },
+    });
+
+    component.resetEmail.set(email);
+    await component.requestReset();
+    await fixture.whenStable();
+
+    expect(api.POST).toHaveBeenCalledWith("/auth/password-reset/request", {
+      body: { email },
+    });
+    expect(component.view()).toBe("reset-sent");
+    expect(component.sentTo()).toBe(email.toLowerCase());
+    expect(fixture.nativeElement.textContent).toContain("Check your inbox");
+  });
+
+  it("[AC-007] requests and confirms through the same endpoint and view regardless of account existence", async () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+
+    const registeredEmail = `registered.${crypto.randomUUID()}@example.com`;
+    const unknownEmail = `unknown.${crypto.randomUUID()}@example.com`;
+    vi.mocked(api.POST).mockResolvedValue({
+      data: { message: "If that email has an account, a reset link is on its way." },
+      error: undefined,
+      response: { status: 200 },
+    });
+
+    component.startReset();
+    await fixture.whenStable();
+    component.resetEmail.set(registeredEmail);
+    await component.requestReset();
+    await fixture.whenStable();
+    const firstView = component.view();
+    const firstText = fixture.nativeElement.textContent;
+
+    component.startReset();
+    await fixture.whenStable();
+    component.resetEmail.set(unknownEmail);
+    await component.requestReset();
+    await fixture.whenStable();
+
+    expect(component.view()).toBe(firstView);
+    expect(fixture.nativeElement.textContent).toContain("Check your inbox");
+    expect(firstText).toContain("Check your inbox");
+  });
+
+  it("[AC-006] shows a validation message and does not call the API for an invalid email", async () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+    component.startReset();
+    await fixture.whenStable();
+
+    component.resetEmail.set("not-an-email");
+    await component.requestReset();
+    await fixture.whenStable();
+
+    expect(component.errors().resetEmail).toBe("That email is missing an @ or a domain.");
+    expect(api.POST).not.toHaveBeenCalled();
+  });
+
+  it("[AC-006] shows an error and stays on the form when the request cannot be sent", async () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+    component.startReset();
+    await fixture.whenStable();
+
+    const email = `organiser.${crypto.randomUUID()}@example.com`;
+    vi.mocked(api.POST).mockResolvedValue({
+      data: undefined,
+      error: { code: "SERVER_ERROR", message: "Something went wrong." },
+      response: { status: 500 },
+    });
+
+    component.resetEmail.set(email);
+    await component.requestReset();
+    await fixture.whenStable();
+
+    expect(component.view()).toBe("reset-request");
+    expect(component.formError()).toBe(
+      "Something went wrong sending the reset link. Please try again.",
+    );
+  });
+});
+
 describe("No-payment assurance", () => {
   const password = () => `pw-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}1`;
   const forbidden =

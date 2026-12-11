@@ -158,6 +158,12 @@ const template = `
             <form class="rsvp-rise" novalidate (ngSubmit)="requestReset()">
               <h2 id="auth-heading" class="text-[21px] font-semibold">Reset your password</h2>
               <p class="mt-[6px] text-[13px] leading-[1.5]" [style.color]="tint(brand.primaryColor, 0.72)">We will email a link that works once and expires in 30 minutes.</p>
+              @if (formError()) {
+                <div class="rsvp-rise mt-[14px] flex items-start gap-[11px] rounded-[22px] border px-[14px] py-[11px]" role="alert" [style.border-color]="brand.accentColor" [style.background-color]="tint(brand.accentColor, 0.18)">
+                  <ui-icon name="AlertCircle" class="mt-[6px] h-4 w-4 shrink-0" [style.color]="brand.accentColor" aria-hidden="true"></ui-icon>
+                  <p class="text-[13px] leading-[1.5]">{{ formError() }}</p>
+                </div>
+              }
               <div class="mt-[14px]">
                 <label uiLabel for="reset-email" class="block text-[13px] font-semibold">Email</label>
                 <input uiInput id="reset-email" name="resetEmail" type="email" autocomplete="email" [(ngModel)]="resetEmail"
@@ -180,52 +186,8 @@ const template = `
               <ui-icon name="CheckCircle" class="h-6 w-6" [style.color]="brand.accentColor" aria-hidden="true"></ui-icon>
               <h2 id="auth-heading" class="mt-[11px] text-[21px] font-semibold">Check your inbox</h2>
               <p class="mt-[11px] text-[15px] leading-[1.5]" [style.color]="tint(brand.primaryColor, 0.82)">If {{ sentTo() }} has an account, a reset link is on its way. It works once and expires in 30 minutes. Look in spam if it has not arrived in a few minutes.</p>
-              <button uiButton type="button" class="mt-[22px] h-[52px] w-full rounded-full text-[15px] font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" [style.background-color]="brand.accentColor" [style.color]="brand.primaryColor" [style.outline-color]="brand.primaryColor" (click)="openResetLink()">I have the link, set a new password</button>
-              <button uiButton variant="ghost" type="button" class="mt-[6px] h-[44px] w-full rounded-full text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" [style.color]="tint(brand.primaryColor, 0.78)" [style.outline-color]="brand.primaryColor" (click)="goSignIn(sentTo())">Back to sign in</button>
+              <button uiButton variant="ghost" type="button" class="mt-[22px] h-[44px] w-full rounded-full text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" [style.color]="tint(brand.primaryColor, 0.78)" [style.outline-color]="brand.primaryColor" (click)="goSignIn(sentTo())">Back to sign in</button>
             </div>
-          }
-
-          @if (view() === 'reset-confirm') {
-            @if (linkExpired()) {
-              <div class="rsvp-rise">
-                <ui-icon name="AlertCircle" class="h-6 w-6" [style.color]="brand.accentColor" aria-hidden="true"></ui-icon>
-                <h2 id="auth-heading" class="mt-[11px] text-[21px] font-semibold">That reset link no longer works</h2>
-                <p class="mt-[11px] text-[15px] leading-[1.5]" [style.color]="tint(brand.primaryColor, 0.82)">Reset links last 30 minutes and can only be used once. Your password has not changed. Ask for a fresh link and we will send it to {{ sentTo() }}.</p>
-                <button uiButton type="button" class="mt-[22px] h-[52px] w-full rounded-full text-[15px] font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" [style.background-color]="brand.accentColor" [style.color]="brand.primaryColor" [style.outline-color]="brand.primaryColor" (click)="startReset()">Email me a new link</button>
-              </div>
-            } @else {
-              <form class="rsvp-rise" novalidate (ngSubmit)="confirmReset()">
-                <h2 id="auth-heading" class="text-[21px] font-semibold">Set a new password</h2>
-                <p class="mt-[6px] flex items-center gap-[6px] text-[13px]" [style.color]="tint(brand.primaryColor, 0.72)"><ui-icon name="Clock" class="h-4 w-4" aria-hidden="true"></ui-icon>Link valid for another 23 minutes.</p>
-                <div class="mt-[14px]">
-                  <label uiLabel for="new-password" class="block text-[13px] font-semibold">New password</label>
-                  <p class="mt-[6px] text-[12px] leading-[1.5]" [style.color]="tint(brand.primaryColor, 0.72)">At least 10 characters, including one number.</p>
-                  <input uiInput id="new-password" name="resetPassword" type="password" autocomplete="new-password" [(ngModel)]="resetPassword"
-                    class="mt-[6px] h-[48px] w-full rounded-[50px] border bg-transparent px-[22px] text-[15px] outline-none transition-colors duration-[450ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                    [style.border-color]="errors().resetPassword ? brand.accentColor : tint(brand.primaryColor, 0.22)"
-                    [style.color]="brand.primaryColor" [style.outline-color]="brand.primaryColor"
-                    [attr.aria-invalid]="errors().resetPassword ? 'true' : null"
-                    [attr.aria-describedby]="errors().resetPassword ? 'new-password-error' : null" />
-                  @if (errors().resetPassword) {
-                    <p id="new-password-error" class="mt-[6px] flex items-start gap-[6px] text-[13px]"><ui-icon name="AlertCircle" class="h-4 w-4 shrink-0" [style.color]="brand.accentColor" aria-hidden="true"></ui-icon>{{ errors().resetPassword }}</p>
-                  }
-                </div>
-                <div class="mt-[14px]">
-                  <label uiLabel for="confirm-password" class="block text-[13px] font-semibold">Repeat new password</label>
-                  <input uiInput id="confirm-password" name="resetConfirm" type="password" autocomplete="new-password" [(ngModel)]="resetConfirm"
-                    class="mt-[6px] h-[48px] w-full rounded-[50px] border bg-transparent px-[22px] text-[15px] outline-none transition-colors duration-[450ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                    [style.border-color]="errors().resetConfirm ? brand.accentColor : tint(brand.primaryColor, 0.22)"
-                    [style.color]="brand.primaryColor" [style.outline-color]="brand.primaryColor"
-                    [attr.aria-invalid]="errors().resetConfirm ? 'true' : null"
-                    [attr.aria-describedby]="errors().resetConfirm ? 'confirm-password-error' : null" />
-                  @if (errors().resetConfirm) {
-                    <p id="confirm-password-error" class="mt-[6px] flex items-start gap-[6px] text-[13px]"><ui-icon name="AlertCircle" class="h-4 w-4 shrink-0" [style.color]="brand.accentColor" aria-hidden="true"></ui-icon>{{ errors().resetConfirm }}</p>
-                  }
-                </div>
-                <button uiButton type="submit" [disabled]="submitting()" class="mt-[22px] h-[52px] w-full rounded-full text-[15px] font-semibold transition-opacity duration-[450ms] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" [style.background-color]="brand.accentColor" [style.color]="brand.primaryColor" [style.outline-color]="brand.primaryColor">{{ submitting() ? 'Saving...' : 'Save new password' }}</button>
-                <button uiButton variant="ghost" type="button" class="mt-[6px] h-[44px] w-full rounded-full text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" [style.color]="tint(brand.primaryColor, 0.78)" [style.outline-color]="brand.primaryColor" (click)="linkExpired.set(true)">Link not working?</button>
-              </form>
-            }
           }
 
           @if (view() === 'created') {
@@ -234,15 +196,6 @@ const template = `
               <h2 id="auth-heading" class="mt-[11px] text-[21px] font-semibold">Account created</h2>
               <p class="mt-[11px] text-[15px] leading-[1.5]" [style.color]="tint(brand.primaryColor, 0.82)">You are signed in as {{ createdEmail() }}. Next: an event name, a date, a place and how many guests fit.</p>
               <button uiButton type="button" class="mt-[22px] h-[52px] w-full rounded-full text-[15px] font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" [style.background-color]="brand.accentColor" [style.color]="brand.primaryColor" [style.outline-color]="brand.primaryColor" (click)="navigate('events')">Go to my events</button>
-            </div>
-          }
-
-          @if (view() === 'reset-done') {
-            <div class="rsvp-rise">
-              <ui-icon name="CheckCircle" class="h-6 w-6" [style.color]="brand.accentColor" aria-hidden="true"></ui-icon>
-              <h2 id="auth-heading" class="mt-[11px] text-[21px] font-semibold">Password updated</h2>
-              <p class="mt-[11px] text-[15px] leading-[1.5]" [style.color]="tint(brand.primaryColor, 0.82)">The old link will not work again. Sign in with your new password to reach your events.</p>
-              <button uiButton type="button" class="mt-[22px] h-[52px] w-full rounded-full text-[15px] font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" [style.background-color]="brand.accentColor" [style.color]="brand.primaryColor" [style.outline-color]="brand.primaryColor" (click)="goSignIn(sentTo())">Sign in</button>
             </div>
           }
 
@@ -329,8 +282,6 @@ export default class Screen extends ScreenBase {
   newEmail = signal("");
   newPassword = signal("");
   resetEmail = signal("");
-  resetPassword = signal("");
-  resetConfirm = signal("");
 
   errors = signal({});
   formError = signal("");
@@ -338,7 +289,6 @@ export default class Screen extends ScreenBase {
   submitting = signal(false);
   showPassword = signal(false);
   sessionNotice = signal(true);
-  linkExpired = signal(false);
   createdEmail = signal("");
   sentTo = signal("");
   query = signal("");
@@ -435,7 +385,6 @@ export default class Screen extends ScreenBase {
     if (this.formError()) return this.formError();
     if (this.view() === "created") return "Account created.";
     if (this.view() === "reset-sent") return "Reset link sent if the account exists.";
-    if (this.view() === "reset-done") return "Password updated.";
     return "";
   });
 
@@ -533,49 +482,34 @@ export default class Screen extends ScreenBase {
   startReset() {
     this.errors.set({});
     this.formError.set("");
-    this.linkExpired.set(false);
     this.resetEmail.set(this.sentTo() || this.email());
     this.view.set("reset-request");
   }
 
-  requestReset() {
+  async requestReset() {
     const mail = this.resetEmail().trim();
     const e = {};
     if (!mail) e.resetEmail = "Enter the email on your account.";
     else if (!this.isEmail(mail)) e.resetEmail = "That email is missing an @ or a domain.";
     this.errors.set(e);
+    this.formError.set("");
     if (Object.keys(e).length) return;
     this.submitting.set(true);
-    setTimeout(() => {
+    try {
+      const { error } = await api.POST("/auth/password-reset/request", {
+        body: { email: mail },
+      });
       this.submitting.set(false);
+      if (error) {
+        this.formError.set("Something went wrong sending the reset link. Please try again.");
+        return;
+      }
       this.sentTo.set(mail.toLowerCase());
       this.view.set("reset-sent");
-    }, 700);
-  }
-
-  openResetLink() {
-    this.errors.set({});
-    this.resetPassword.set("");
-    this.resetConfirm.set("");
-    this.linkExpired.set(false);
-    this.view.set("reset-confirm");
-  }
-
-  confirmReset() {
-    const e = {};
-    const pw = this.resetPassword();
-    if (pw.length < 10) e.resetPassword = "Use at least 10 characters.";
-    else if (!/[0-9]/.test(pw)) e.resetPassword = "Add at least one number.";
-    if (this.resetConfirm() !== pw) e.resetConfirm = "Both passwords must match.";
-    this.errors.set(e);
-    if (Object.keys(e).length) return;
-    this.submitting.set(true);
-    setTimeout(() => {
+    } catch {
       this.submitting.set(false);
-      this.resetPassword.set("");
-      this.resetConfirm.set("");
-      this.view.set("reset-done");
-    }, 700);
+      this.formError.set("Something went wrong sending the reset link. Please try again.");
+    }
   }
 
   goSignIn(mail) {
