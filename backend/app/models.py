@@ -1,10 +1,31 @@
-"""SQLAlchemy models.
+"""SQLAlchemy models."""
 
-The approved architecture declared no data model, so there are no tables
-yet. Add them here: `Base` is already bound to the engine and `main.py`
-imports this module before it creates the schema.
-"""
+import uuid
+from datetime import UTC, datetime
+
+from sqlalchemy import DateTime, String
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
 
-__all__ = ["Base"]
+
+def _uuid() -> str:
+    return str(uuid.uuid4())
+
+
+def _utcnow() -> datetime:
+    return datetime.now(UTC)
+
+
+class Organiser(Base):
+    """An organiser account: one row per signed-up email."""
+
+    __tablename__ = "organisers"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+__all__ = ["Base", "Organiser"]

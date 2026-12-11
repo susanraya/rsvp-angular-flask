@@ -1,5 +1,5 @@
 // @ts-nocheck -- generated from the approved design under its plain-JavaScript contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import { Component, signal, computed } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
@@ -294,46 +294,46 @@ const template = `
   template,
 })
 export default class Screen extends ScreenBase {
-  muted = 'rgba(252, 250, 251, 0.72)';
-  line = 'rgba(252, 250, 251, 0.16)';
-  surface = 'rgba(252, 250, 251, 0.04)';
-  surfaceStrong = 'rgba(252, 250, 251, 0.12)';
+  muted = "rgba(252, 250, 251, 0.72)";
+  line = "rgba(252, 250, 251, 0.16)";
+  surface = "rgba(252, 250, 251, 0.04)";
+  surfaceStrong = "rgba(252, 250, 251, 0.12)";
 
   event = {
-    name: 'Lantern Nights: Winter Supper Club',
-    dateLabel: 'Saturday 19 December 2026',
-    timeLabel: 'Doors 7:00 pm, last orders 11:00 pm',
-    place: 'Galvanise Works',
-    address: 'Mabgate, Leeds LS9 7DR',
-    host: 'Hosted by Priya Raghunathan',
-    hostShort: 'Priya',
-    maxGuests: 60
+    name: "Lantern Nights: Winter Supper Club",
+    dateLabel: "Saturday 19 December 2026",
+    timeLabel: "Doors 7:00 pm, last orders 11:00 pm",
+    place: "Galvanise Works",
+    address: "Mabgate, Leeds LS9 7DR",
+    host: "Hosted by Priya Raghunathan",
+    hostShort: "Priya",
+    maxGuests: 60,
   };
 
   taken = signal(57);
-  status = signal('open');
+  status = signal("open");
   reserved = signal([
-    'maya.oyelaran@nordlys.no',
-    'tomas.bergh@fjordline.se',
-    'r.fitzgerald@claypipe.ie',
-    'hannah.dube@brassrail.co.uk',
-    'jp.moreau@atelier-vert.fr'
+    "maya.oyelaran@nordlys.no",
+    "tomas.bergh@fjordline.se",
+    "r.fitzgerald@claypipe.ie",
+    "hannah.dube@brassrail.co.uk",
+    "jp.moreau@atelier-vert.fr",
   ]);
 
-  guestName = signal('');
-  guestEmail = signal('');
-  nameError = signal('');
-  emailError = signal('');
-  formError = signal('');
+  guestName = signal("");
+  guestEmail = signal("");
+  nameError = signal("");
+  emailError = signal("");
+  formError = signal("");
   duplicate = signal(false);
   submitting = signal(false);
   result = signal(null);
 
   checking = signal(false);
   checkStep = signal(0);
-  checkNote = signal('');
-  checkedAt = signal('at 6:12 pm');
-  announce = signal('');
+  checkNote = signal("");
+  checkedAt = signal("at 6:12 pm");
+  announce = signal("");
 
   spotsLeft = computed(() => Math.max(0, this.event.maxGuests - this.taken()));
   isFull = computed(() => this.spotsLeft() === 0);
@@ -345,94 +345,99 @@ export default class Screen extends ScreenBase {
   });
 
   submit() {
-    if (this.submitting() || this.isFull() || this.status() === 'cancelled') return;
-    const name = (this.guestName() || '').trim();
-    const email = (this.guestEmail() || '').trim();
-    this.formError.set('');
+    if (this.submitting() || this.isFull() || this.status() === "cancelled") return;
+    const name = (this.guestName() || "").trim();
+    const email = (this.guestEmail() || "").trim();
+    this.formError.set("");
     this.duplicate.set(false);
 
-    const badName = name.length < 2 ? 'Enter the name you want on the door list.' : '';
-    let badEmail = '';
-    if (!email) badEmail = 'Enter an email so we can send your confirmation.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) badEmail = 'That address looks incomplete. Use a format like priya@galvaniseworks.co.uk.';
+    const badName = name.length < 2 ? "Enter the name you want on the door list." : "";
+    let badEmail = "";
+    if (!email) badEmail = "Enter an email so we can send your confirmation.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))
+      badEmail = "That address looks incomplete. Use a format like priya@galvaniseworks.co.uk.";
 
     this.nameError.set(badName);
     this.emailError.set(badEmail);
     if (badName || badEmail) {
-      this.announce.set('Your RSVP was not sent. Check the two fields above.');
+      this.announce.set("Your RSVP was not sent. Check the two fields above.");
       return;
     }
 
     this.submitting.set(true);
-    this.announce.set('Sending your RSVP.');
+    this.announce.set("Sending your RSVP.");
     this.timer = setTimeout(() => {
       const key = email.toLowerCase();
       if (this.reserved().indexOf(key) > -1) {
         this.submitting.set(false);
         this.duplicate.set(true);
-        this.emailError.set(key + ' has already RSVP\'d to this event. Use another address, or');
-        this.announce.set('That email already has a spot for this event.');
+        this.emailError.set(key + " has already RSVP'd to this event. Use another address, or");
+        this.announce.set("That email already has a spot for this event.");
         return;
       }
       if (this.isFull()) {
         this.submitting.set(false);
-        this.formError.set('The last spot went while you were typing. This event is now full and we could not record your RSVP.');
-        this.announce.set('The event filled up. Your RSVP was not recorded.');
+        this.formError.set(
+          "The last spot went while you were typing. This event is now full and we could not record your RSVP.",
+        );
+        this.announce.set("The event filled up. Your RSVP was not recorded.");
         return;
       }
       this.reserved.set(this.reserved().concat([key]));
       this.taken.set(this.taken() + 1);
-      this.result.set({ firstName: name.split(' ')[0], email: email });
+      this.result.set({ firstName: name.split(" ")[0], email: email });
       this.submitting.set(false);
-      this.guestName.set('');
-      this.guestEmail.set('');
-      this.nameError.set('');
-      this.emailError.set('');
-      this.checkedAt.set('just now');
-      this.checkNote.set('');
-      this.announce.set('Spot reserved. Confirmation sent to ' + email + '.');
+      this.guestName.set("");
+      this.guestEmail.set("");
+      this.nameError.set("");
+      this.emailError.set("");
+      this.checkedAt.set("just now");
+      this.checkNote.set("");
+      this.announce.set("Spot reserved. Confirmation sent to " + email + ".");
     }, 700);
   }
 
   reserveAnother() {
     this.result.set(null);
-    this.formError.set('');
-    this.announce.set('Reservation form ready for another guest.');
+    this.formError.set("");
+    this.announce.set("Reservation form ready for another guest.");
   }
 
   checkSpots() {
     if (this.checking()) return;
     this.checking.set(true);
-    this.announce.set('Checking the guest list.');
+    this.announce.set("Checking the guest list.");
     this.timer2 = setTimeout(() => {
       const step = this.checkStep();
       if (step === 0) {
         this.taken.set(Math.max(0, this.taken() - 1));
-        this.checkNote.set('A guest cancelled, so one more spot is open.');
+        this.checkNote.set("A guest cancelled, so one more spot is open.");
       } else if (step === 1) {
         this.taken.set(Math.min(this.event.maxGuests, this.taken() + 2));
-        this.checkNote.set('Two guests reserved in the last few minutes.');
+        this.checkNote.set("Two guests reserved in the last few minutes.");
       } else {
-        this.status.set('cancelled');
-        this.checkNote.set('');
+        this.status.set("cancelled");
+        this.checkNote.set("");
       }
       this.checkStep.set(step + 1);
-      this.checkedAt.set('just now');
+      this.checkedAt.set("just now");
       this.checking.set(false);
-      this.announce.set(this.status() === 'cancelled'
-        ? 'This event has been cancelled by the organiser.'
-        : this.spotsLeft() + ' of ' + this.event.maxGuests + ' spots left.');
+      this.announce.set(
+        this.status() === "cancelled"
+          ? "This event has been cancelled by the organiser."
+          : this.spotsLeft() + " of " + this.event.maxGuests + " spots left.",
+      );
     }, 450);
   }
 
   reopen() {
-    this.status.set('open');
+    this.status.set("open");
     this.checkStep.set(0);
     this.taken.set(57);
-    this.checkNote.set('');
-    this.checkedAt.set('just now');
+    this.checkNote.set("");
+    this.checkedAt.set("just now");
     this.result.set(null);
-    this.announce.set('Event page reloaded. 3 spots left.');
+    this.announce.set("Event page reloaded. 3 spots left.");
   }
 
   ngOnDestroy() {

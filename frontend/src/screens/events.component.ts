@@ -1,5 +1,5 @@
 // @ts-nocheck -- generated from the approved design under its plain-JavaScript contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import { Component, signal, computed } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
@@ -313,71 +313,165 @@ const template = `
 })
 export default class Screen extends ScreenBase {
   skeletons = [1, 2, 3];
-  months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  syncTimes = ['13:07', '13:19', '13:36'];
+  months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  syncTimes = ["13:07", "13:19", "13:36"];
 
   events = signal([
-    { id: 'ev_71', name: 'Winter Lineup Night', event_date: '2026-12-18', time: 'doors 18:30', place: 'Bitraf, Oslo', max_guests: 60, confirmed: 47, status: 'open' },
-    { id: 'ev_68', name: 'Signals in Practice', event_date: '2026-12-19', time: 'doors 17:00', place: 'Teknologihuset, Oslo', max_guests: 40, confirmed: 40, status: 'open' },
-    { id: 'ev_64', name: 'Ski Trip Briefing', event_date: '2026-12-20', time: 'doors 11:00', place: 'Frognerseteren, Oslo', max_guests: 30, confirmed: 18, status: 'cancelled' },
-    { id: 'ev_59', name: 'New Year Mixer', event_date: '2027-01-09', time: 'doors 19:00', place: 'Kulturhuset, Oslo', max_guests: 120, confirmed: 83, status: 'open' },
-    { id: 'ev_55', name: 'Portfolio Review Evening', event_date: '2027-02-05', time: 'doors 18:00', place: 'Sentralen, Oslo', max_guests: 50, confirmed: 12, status: 'open' },
-    { id: 'ev_52', name: 'Spring Hack Weekend', event_date: '2027-03-14', time: 'doors 09:30', place: 'Media City, Bergen', max_guests: 80, confirmed: 0, status: 'open' }
+    {
+      id: "ev_71",
+      name: "Winter Lineup Night",
+      event_date: "2026-12-18",
+      time: "doors 18:30",
+      place: "Bitraf, Oslo",
+      max_guests: 60,
+      confirmed: 47,
+      status: "open",
+    },
+    {
+      id: "ev_68",
+      name: "Signals in Practice",
+      event_date: "2026-12-19",
+      time: "doors 17:00",
+      place: "Teknologihuset, Oslo",
+      max_guests: 40,
+      confirmed: 40,
+      status: "open",
+    },
+    {
+      id: "ev_64",
+      name: "Ski Trip Briefing",
+      event_date: "2026-12-20",
+      time: "doors 11:00",
+      place: "Frognerseteren, Oslo",
+      max_guests: 30,
+      confirmed: 18,
+      status: "cancelled",
+    },
+    {
+      id: "ev_59",
+      name: "New Year Mixer",
+      event_date: "2027-01-09",
+      time: "doors 19:00",
+      place: "Kulturhuset, Oslo",
+      max_guests: 120,
+      confirmed: 83,
+      status: "open",
+    },
+    {
+      id: "ev_55",
+      name: "Portfolio Review Evening",
+      event_date: "2027-02-05",
+      time: "doors 18:00",
+      place: "Sentralen, Oslo",
+      max_guests: 50,
+      confirmed: 12,
+      status: "open",
+    },
+    {
+      id: "ev_52",
+      name: "Spring Hack Weekend",
+      event_date: "2027-03-14",
+      time: "doors 09:30",
+      place: "Media City, Bergen",
+      max_guests: 80,
+      confirmed: 0,
+      status: "open",
+    },
   ]);
 
-  query = signal('');
-  statusFilter = signal('all');
+  query = signal("");
+  statusFilter = signal("all");
   formOpen = signal(false);
-  fName = signal('');
-  fDate = signal('');
-  fPlace = signal('');
-  fMax = signal('');
+  fName = signal("");
+  fDate = signal("");
+  fPlace = signal("");
+  fMax = signal("");
   errors = signal({});
   creating = signal(false);
   toast = signal(null);
   signOutOpen = signal(false);
-  syncState = signal('live');
-  syncedAt = signal('12:42');
+  syncState = signal("live");
+  syncedAt = signal("12:42");
   refreshCount = 0;
 
-  get line() { return 'color-mix(in srgb, ' + this.brand.primaryColor + ' 16%, transparent)'; }
-  get lineStrong() { return 'color-mix(in srgb, ' + this.brand.primaryColor + ' 28%, transparent)'; }
-  get muted() { return 'color-mix(in srgb, ' + this.brand.primaryColor + ' 62%, ' + this.brand.backgroundColor + ')'; }
-  get surface() { return 'color-mix(in srgb, ' + this.brand.primaryColor + ' 5%, ' + this.brand.backgroundColor + ')'; }
-  get raised() { return 'color-mix(in srgb, ' + this.brand.primaryColor + ' 9%, ' + this.brand.backgroundColor + ')'; }
+  get line() {
+    return "color-mix(in srgb, " + this.brand.primaryColor + " 16%, transparent)";
+  }
+  get lineStrong() {
+    return "color-mix(in srgb, " + this.brand.primaryColor + " 28%, transparent)";
+  }
+  get muted() {
+    return (
+      "color-mix(in srgb, " + this.brand.primaryColor + " 62%, " + this.brand.backgroundColor + ")"
+    );
+  }
+  get surface() {
+    return (
+      "color-mix(in srgb, " + this.brand.primaryColor + " 5%, " + this.brand.backgroundColor + ")"
+    );
+  }
+  get raised() {
+    return (
+      "color-mix(in srgb, " + this.brand.primaryColor + " 9%, " + this.brand.backgroundColor + ")"
+    );
+  }
 
   decorate(e) {
-    const st = e.status === 'cancelled' ? 'cancelled' : (e.confirmed >= e.max_guests ? 'full' : 'open');
-    const parts = e.event_date.split('-');
+    const st =
+      e.status === "cancelled" ? "cancelled" : e.confirmed >= e.max_guests ? "full" : "open";
+    const parts = e.event_date.split("-");
     const d = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
     const left = Math.max(0, e.max_guests - e.confirmed);
     return Object.assign({}, e, {
       st: st,
-      label: st === 'open' ? 'Taking RSVPs' : (st === 'full' ? 'Full' : 'Cancelled'),
-      icon: st === 'open' ? 'CheckCircle' : (st === 'full' ? 'Users' : 'X'),
-      barColor: st === 'cancelled' ? this.muted : (st === 'full' ? this.brand.accentColor : this.brand.primaryColor),
+      label: st === "open" ? "Taking RSVPs" : st === "full" ? "Full" : "Cancelled",
+      icon: st === "open" ? "CheckCircle" : st === "full" ? "Users" : "X",
+      barColor:
+        st === "cancelled"
+          ? this.muted
+          : st === "full"
+            ? this.brand.accentColor
+            : this.brand.primaryColor,
       pct: e.max_guests ? Math.min(100, Math.round((e.confirmed / e.max_guests) * 100)) : 0,
-      capacityNote: st === 'cancelled' ? ', event cancelled' : (left === 0 ? ', no spots left' : ', ' + left + ' spots left'),
+      capacityNote:
+        st === "cancelled"
+          ? ", event cancelled"
+          : left === 0
+            ? ", no spots left"
+            : ", " + left + " spots left",
       day: parts[2],
       mon: this.months[Number(parts[1]) - 1],
       yr: parts[0],
-      wd: this.weekdays[d.getUTCDay()]
+      wd: this.weekdays[d.getUTCDay()],
     });
   }
 
   visible = computed(() => {
     const q = this.query().trim().toLowerCase();
     const f = this.statusFilter();
-    return this.events().map((e) => this.decorate(e)).filter((e) => {
-      const matches = q === '' || (e.name + ' ' + e.place).toLowerCase().indexOf(q) !== -1;
-      return matches && (f === 'all' || f === e.st);
-    });
+    return this.events()
+      .map((e) => this.decorate(e))
+      .filter((e) => {
+        const matches = q === "" || (e.name + " " + e.place).toLowerCase().indexOf(q) !== -1;
+        return matches && (f === "all" || f === e.st);
+      });
   });
 
-  openCount = computed(() => this.events().filter((e) => e.status !== 'cancelled' && e.confirmed < e.max_guests).length);
-  guestTotal = computed(() => this.events().filter((e) => e.status !== 'cancelled').reduce((n, e) => n + e.confirmed, 0));
-  spotsLeft = computed(() => this.events().filter((e) => e.status !== 'cancelled').reduce((n, e) => n + Math.max(0, e.max_guests - e.confirmed), 0));
+  openCount = computed(
+    () =>
+      this.events().filter((e) => e.status !== "cancelled" && e.confirmed < e.max_guests).length,
+  );
+  guestTotal = computed(() =>
+    this.events()
+      .filter((e) => e.status !== "cancelled")
+      .reduce((n, e) => n + e.confirmed, 0),
+  );
+  spotsLeft = computed(() =>
+    this.events()
+      .filter((e) => e.status !== "cancelled")
+      .reduce((n, e) => n + Math.max(0, e.max_guests - e.confirmed), 0),
+  );
 
   toggleForm() {
     this.signOutOpen.set(false);
@@ -390,8 +484,8 @@ export default class Screen extends ScreenBase {
   }
 
   clearFilters() {
-    this.query.set('');
-    this.statusFilter.set('all');
+    this.query.set("");
+    this.statusFilter.set("all");
   }
 
   createEvent() {
@@ -400,47 +494,64 @@ export default class Screen extends ScreenBase {
     const raw = String(this.fMax()).trim();
     const max = Number(raw);
     const errs = {};
-    if (!name) { errs.name = 'Give the event a name your guests will recognise.'; }
-    if (!this.fDate()) { errs.event_date = 'Pick the date the event takes place.'; }
-    else if (this.fDate() < '2026-12-11') { errs.event_date = 'Pick today or a later date. Guests cannot RSVP to a past event.'; }
-    if (!place) { errs.place = 'Add where guests should turn up.'; }
-    if (!raw || !/^[0-9]+$/.test(raw) || max < 1) { errs.max_guests = 'Maximum guests must be a whole number of 1 or more.'; }
+    if (!name) {
+      errs.name = "Give the event a name your guests will recognise.";
+    }
+    if (!this.fDate()) {
+      errs.event_date = "Pick the date the event takes place.";
+    } else if (this.fDate() < "2026-12-11") {
+      errs.event_date = "Pick today or a later date. Guests cannot RSVP to a past event.";
+    }
+    if (!place) {
+      errs.place = "Add where guests should turn up.";
+    }
+    if (!raw || !/^[0-9]+$/.test(raw) || max < 1) {
+      errs.max_guests = "Maximum guests must be a whole number of 1 or more.";
+    }
     this.errors.set(errs);
-    if (Object.keys(errs).length > 0) { return; }
+    if (Object.keys(errs).length > 0) {
+      return;
+    }
 
     this.creating.set(true);
     setTimeout(() => {
-      this.events.update((list) => [{
-        id: 'ev_' + (72 + list.length),
-        name: name,
-        event_date: this.fDate(),
-        time: 'doors to be set',
-        place: place,
-        max_guests: max,
-        confirmed: 0,
-        status: 'open',
-        isNew: true
-      }].concat(list));
+      this.events.update((list) =>
+        [
+          {
+            id: "ev_" + (72 + list.length),
+            name: name,
+            event_date: this.fDate(),
+            time: "doors to be set",
+            place: place,
+            max_guests: max,
+            confirmed: 0,
+            status: "open",
+            isNew: true,
+          },
+        ].concat(list),
+      );
       this.creating.set(false);
       this.formOpen.set(false);
       this.errors.set({});
-      this.toast.set(name + ' is open for RSVPs. Its public link is on the event page.');
-      this.fName.set('');
-      this.fDate.set('');
-      this.fPlace.set('');
-      this.fMax.set('');
+      this.toast.set(name + " is open for RSVPs. Its public link is on the event page.");
+      this.fName.set("");
+      this.fDate.set("");
+      this.fPlace.set("");
+      this.fMax.set("");
     }, 650);
   }
 
   refresh() {
-    this.syncState.set('loading');
+    this.syncState.set("loading");
     setTimeout(() => {
       if (this.refreshCount === 0) {
         this.refreshCount = 1;
-        this.syncState.set('error');
+        this.syncState.set("error");
       } else {
-        this.syncState.set('live');
-        this.syncedAt.set(this.syncTimes[Math.min(this.refreshCount - 1, this.syncTimes.length - 1)]);
+        this.syncState.set("live");
+        this.syncedAt.set(
+          this.syncTimes[Math.min(this.refreshCount - 1, this.syncTimes.length - 1)],
+        );
         this.refreshCount = this.refreshCount + 1;
       }
     }, 700);
@@ -448,6 +559,6 @@ export default class Screen extends ScreenBase {
 
   confirmSignOut() {
     this.signOutOpen.set(false);
-    this.navigate('sign-in');
+    this.navigate("sign-in");
   }
 }

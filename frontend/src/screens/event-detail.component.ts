@@ -1,5 +1,5 @@
 // @ts-nocheck -- generated from the approved design under its plain-JavaScript contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import { Component, signal, computed } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
@@ -325,26 +325,46 @@ const template = `
   template,
 })
 export default class Screen extends ScreenBase {
-  get line() { return 'color-mix(in srgb, ' + this.brand.primaryColor + ' 16%, transparent)'; }
-  get muted() { return 'color-mix(in srgb, ' + this.brand.primaryColor + ' 74%, ' + this.brand.backgroundColor + ')'; }
-  get panel() { return 'color-mix(in srgb, ' + this.brand.primaryColor + ' 4%, ' + this.brand.backgroundColor + ')'; }
-  get panel2() { return 'color-mix(in srgb, ' + this.brand.primaryColor + ' 8%, ' + this.brand.backgroundColor + ')'; }
-  get tint() { return 'color-mix(in srgb, ' + this.brand.accentColor + ' 26%, ' + this.brand.backgroundColor + ')'; }
+  get line() {
+    return "color-mix(in srgb, " + this.brand.primaryColor + " 16%, transparent)";
+  }
+  get muted() {
+    return (
+      "color-mix(in srgb, " + this.brand.primaryColor + " 74%, " + this.brand.backgroundColor + ")"
+    );
+  }
+  get panel() {
+    return (
+      "color-mix(in srgb, " + this.brand.primaryColor + " 4%, " + this.brand.backgroundColor + ")"
+    );
+  }
+  get panel2() {
+    return (
+      "color-mix(in srgb, " + this.brand.primaryColor + " 8%, " + this.brand.backgroundColor + ")"
+    );
+  }
+  get tint() {
+    return (
+      "color-mix(in srgb, " + this.brand.accentColor + " 26%, " + this.brand.backgroundColor + ")"
+    );
+  }
 
-  btnPrimary = 'inline-flex min-h-[44px] items-center justify-center gap-[6px] rounded-full px-[22px] text-[14px] font-semibold transition-opacity duration-[450ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] hover:opacity-90 active:opacity-80 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
-  btnGhost = 'inline-flex min-h-[44px] items-center justify-center gap-[6px] rounded-full border px-[22px] text-[14px] font-semibold transition-opacity duration-[450ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] hover:opacity-70 disabled:opacity-40 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+  btnPrimary =
+    "inline-flex min-h-[44px] items-center justify-center gap-[6px] rounded-full px-[22px] text-[14px] font-semibold transition-opacity duration-[450ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] hover:opacity-90 active:opacity-80 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+  btnGhost =
+    "inline-flex min-h-[44px] items-center justify-center gap-[6px] rounded-full border px-[22px] text-[14px] font-semibold transition-opacity duration-[450ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] hover:opacity-70 disabled:opacity-40 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 
   tabs = [
-    { key: 'guests', label: 'Guest list' },
-    { key: 'details', label: 'Event details' },
-    { key: 'email', label: 'Email delivery' }
+    { key: "guests", label: "Guest list" },
+    { key: "details", label: "Event details" },
+    { key: "email", label: "Email delivery" },
   ];
 
-  pageState = signal('ready');
-  listState = signal('ready');
-  tab = signal('guests');
-  query = signal('');
-  statusFilter = signal('all');
+  pageState = signal("ready");
+  listState = signal("ready");
+  tab = signal("guests");
+  query = signal("");
+  statusFilter = signal("all");
   editing = signal(false);
   confirmCancel = signal(false);
   removeId = signal(null);
@@ -352,43 +372,119 @@ export default class Screen extends ScreenBase {
   errors = signal({});
 
   ev = signal({
-    id: 'ev_4821',
-    name: 'Winter Frontend Sessions',
-    event_date: '2027-01-22T19:00',
-    place: 'Werkstatt Kreuzberg, Oranienstrasse 44, Berlin',
+    id: "ev_4821",
+    name: "Winter Frontend Sessions",
+    event_date: "2027-01-22T19:00",
+    place: "Werkstatt Kreuzberg, Oranienstrasse 44, Berlin",
     max_guests: 24,
-    status: 'open',
-    public_token: 'wk3f-2m8q-ra7v'
+    status: "open",
+    public_token: "wk3f-2m8q-ra7v",
   });
 
   guests = signal([
-    { id: 'r1', guest_name: 'Lena Hofmann', guest_email: 'lena.hofmann@posteo.de', status: 'confirmed', created_at: '4 Dec 2026' },
-    { id: 'r2', guest_name: 'Tomas Ribeiro', guest_email: 't.ribeiro@correio.pt', status: 'confirmed', created_at: '5 Dec 2026' },
-    { id: 'r3', guest_name: 'Aylin Demir', guest_email: 'aylin.demir@mailbox.org', status: 'cancelled', created_at: '5 Dec 2026' },
-    { id: 'r4', guest_name: 'Jonas Brandt', guest_email: 'jonas.brandt@web.de', status: 'confirmed', created_at: '6 Dec 2026' },
-    { id: 'r5', guest_name: 'Priya Nandakumar', guest_email: 'priya.n@kodio.dev', status: 'confirmed', created_at: '7 Dec 2026' },
-    { id: 'r6', guest_name: 'Mert Yilmaz', guest_email: 'mert.yilmaz@gmx.net', status: 'removed', created_at: '7 Dec 2026' },
-    { id: 'r7', guest_name: 'Sofia Keller', guest_email: 'sofia.keller@bluewin.ch', status: 'confirmed', created_at: '9 Dec 2026' },
-    { id: 'r8', guest_name: 'Oskar Lindqvist', guest_email: 'oskar.l@nordsken.se', status: 'confirmed', created_at: '10 Dec 2026' }
+    {
+      id: "r1",
+      guest_name: "Lena Hofmann",
+      guest_email: "lena.hofmann@posteo.de",
+      status: "confirmed",
+      created_at: "4 Dec 2026",
+    },
+    {
+      id: "r2",
+      guest_name: "Tomas Ribeiro",
+      guest_email: "t.ribeiro@correio.pt",
+      status: "confirmed",
+      created_at: "5 Dec 2026",
+    },
+    {
+      id: "r3",
+      guest_name: "Aylin Demir",
+      guest_email: "aylin.demir@mailbox.org",
+      status: "cancelled",
+      created_at: "5 Dec 2026",
+    },
+    {
+      id: "r4",
+      guest_name: "Jonas Brandt",
+      guest_email: "jonas.brandt@web.de",
+      status: "confirmed",
+      created_at: "6 Dec 2026",
+    },
+    {
+      id: "r5",
+      guest_name: "Priya Nandakumar",
+      guest_email: "priya.n@kodio.dev",
+      status: "confirmed",
+      created_at: "7 Dec 2026",
+    },
+    {
+      id: "r6",
+      guest_name: "Mert Yilmaz",
+      guest_email: "mert.yilmaz@gmx.net",
+      status: "removed",
+      created_at: "7 Dec 2026",
+    },
+    {
+      id: "r7",
+      guest_name: "Sofia Keller",
+      guest_email: "sofia.keller@bluewin.ch",
+      status: "confirmed",
+      created_at: "9 Dec 2026",
+    },
+    {
+      id: "r8",
+      guest_name: "Oskar Lindqvist",
+      guest_email: "oskar.l@nordsken.se",
+      status: "confirmed",
+      created_at: "10 Dec 2026",
+    },
   ]);
 
   emails = signal([
-    { id: 'm1', recipient: 'oskar.l@nordsken.se', email_type: 'rsvp_confirmation', status: 'failed', error_detail: 'Provider returned 550: mailbox unavailable. The spot is still reserved.', created_at: '10 Dec 2026, 09:14' },
-    { id: 'm2', recipient: 'sofia.keller@bluewin.ch', email_type: 'rsvp_confirmation', status: 'sent', error_detail: '', created_at: '9 Dec 2026, 18:02' },
-    { id: 'm3', recipient: 'mert.yilmaz@gmx.net', email_type: 'guest_removed', status: 'sent', error_detail: '', created_at: '7 Dec 2026, 11:47' },
-    { id: 'm4', recipient: 'priya.n@kodio.dev', email_type: 'rsvp_confirmation', status: 'queued', error_detail: '', created_at: '7 Dec 2026, 08:30' }
+    {
+      id: "m1",
+      recipient: "oskar.l@nordsken.se",
+      email_type: "rsvp_confirmation",
+      status: "failed",
+      error_detail: "Provider returned 550: mailbox unavailable. The spot is still reserved.",
+      created_at: "10 Dec 2026, 09:14",
+    },
+    {
+      id: "m2",
+      recipient: "sofia.keller@bluewin.ch",
+      email_type: "rsvp_confirmation",
+      status: "sent",
+      error_detail: "",
+      created_at: "9 Dec 2026, 18:02",
+    },
+    {
+      id: "m3",
+      recipient: "mert.yilmaz@gmx.net",
+      email_type: "guest_removed",
+      status: "sent",
+      error_detail: "",
+      created_at: "7 Dec 2026, 11:47",
+    },
+    {
+      id: "m4",
+      recipient: "priya.n@kodio.dev",
+      email_type: "rsvp_confirmation",
+      status: "queued",
+      error_detail: "",
+      created_at: "7 Dec 2026, 08:30",
+    },
   ]);
 
-  fName = signal('');
-  fDate = signal('');
-  fPlace = signal('');
-  fMax = signal('');
+  fName = signal("");
+  fDate = signal("");
+  fPlace = signal("");
+  fMax = signal("");
 
-  confirmed = computed(() => this.guests().filter(g => g.status === 'confirmed'));
+  confirmed = computed(() => this.guests().filter((g) => g.status === "confirmed"));
   confirmedCount = computed(() => this.confirmed().length);
   spotsLeft = computed(() => Math.max(0, this.ev().max_guests - this.confirmedCount()));
-  failedCount = computed(() => this.emails().filter(m => m.status === 'failed').length);
-  publicUrl = computed(() => 'rsvp-angular-flask.app/e/' + this.ev().public_token);
+  failedCount = computed(() => this.emails().filter((m) => m.status === "failed").length);
+  publicUrl = computed(() => "rsvp-angular-flask.app/e/" + this.ev().public_token);
   segments = computed(() => {
     const n = this.ev().max_guests;
     const c = this.confirmedCount();
@@ -399,38 +495,74 @@ export default class Screen extends ScreenBase {
   shown = computed(() => {
     const q = this.query().trim().toLowerCase();
     const f = this.statusFilter();
-    return this.guests().filter(g => {
-      const okStatus = f === 'all' || g.status === f;
-      const okQuery = !q || g.guest_name.toLowerCase().includes(q) || g.guest_email.toLowerCase().includes(q);
+    return this.guests().filter((g) => {
+      const okStatus = f === "all" || g.status === f;
+      const okQuery =
+        !q || g.guest_name.toLowerCase().includes(q) || g.guest_email.toLowerCase().includes(q);
       return okStatus && okQuery;
     });
   });
 
   fmtDate(v) {
     const d = new Date(v);
-    const day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-    const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    return day + ', ' + time;
+    const day = d.toLocaleDateString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+    const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    return day + ", " + time;
   }
-  initials(name) { return name.split(' ').map(p => p.charAt(0)).join('').slice(0, 2).toUpperCase(); }
-  statusLabel(s) { return s === 'confirmed' ? 'Confirmed' : (s === 'cancelled' ? 'Cancelled by guest' : 'Removed by me'); }
-  statusIcon(s) { return s === 'confirmed' ? 'Check' : (s === 'cancelled' ? 'X' : 'Trash'); }
+  initials(name) {
+    return name
+      .split(" ")
+      .map((p) => p.charAt(0))
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+  }
+  statusLabel(s) {
+    return s === "confirmed"
+      ? "Confirmed"
+      : s === "cancelled"
+        ? "Cancelled by guest"
+        : "Removed by me";
+  }
+  statusIcon(s) {
+    return s === "confirmed" ? "Check" : s === "cancelled" ? "X" : "Trash";
+  }
   emailType(t) {
-    if (t === 'rsvp_confirmation') return 'RSVP confirmation';
-    if (t === 'guest_removed') return 'Removal notice';
-    return 'Cancellation notice';
+    if (t === "rsvp_confirmation") return "RSVP confirmation";
+    if (t === "guest_removed") return "Removal notice";
+    return "Cancellation notice";
   }
-  clearSearch() { this.query.set(''); this.statusFilter.set('all'); }
-  copyLink() { this.toast.set('Public RSVP link copied: ' + this.publicUrl()); }
+  clearSearch() {
+    this.query.set("");
+    this.statusFilter.set("all");
+  }
+  copyLink() {
+    this.toast.set("Public RSVP link copied: " + this.publicUrl());
+  }
   exportCsv() {
     const n = this.confirmedCount();
-    this.toast.set(n ? 'guest-list-winter-frontend-sessions.csv downloaded with ' + n + ' confirmed guests.' : 'guest-list-winter-frontend-sessions.csv downloaded with column headers only.');
+    this.toast.set(
+      n
+        ? "guest-list-winter-frontend-sessions.csv downloaded with " + n + " confirmed guests."
+        : "guest-list-winter-frontend-sessions.csv downloaded with column headers only.",
+    );
   }
   refresh() {
-    this.listState.set('loading');
+    this.listState.set("loading");
     setTimeout(() => {
-      this.listState.set('ready');
-      this.toast.set('Guest list up to date. ' + this.confirmedCount() + ' confirmed, ' + this.spotsLeft() + ' spots open.');
+      this.listState.set("ready");
+      this.toast.set(
+        "Guest list up to date. " +
+          this.confirmedCount() +
+          " confirmed, " +
+          this.spotsLeft() +
+          " spots open.",
+      );
     }, 600);
   }
   startEdit() {
@@ -448,32 +580,73 @@ export default class Screen extends ScreenBase {
     const place = this.fPlace().trim();
     const max = Number(this.fMax());
     const count = this.confirmedCount();
-    if (!name) errs.name = 'Add a name your guests will recognise.';
-    if (!this.fDate()) errs.date = 'Choose the date and start time.';
-    if (!place) errs.place = 'Add where guests should turn up.';
-    if (!this.fMax() || !Number.isInteger(max) || max < 1) errs.max = 'Use a whole number of guests, 1 or more.';
-    else if (max < count) errs.max = 'You already have ' + count + ' confirmed guests. The maximum cannot go below ' + count + '. No RSVPs were removed.';
+    if (!name) errs.name = "Add a name your guests will recognise.";
+    if (!this.fDate()) errs.date = "Choose the date and start time.";
+    if (!place) errs.place = "Add where guests should turn up.";
+    if (!this.fMax() || !Number.isInteger(max) || max < 1)
+      errs.max = "Use a whole number of guests, 1 or more.";
+    else if (max < count)
+      errs.max =
+        "You already have " +
+        count +
+        " confirmed guests. The maximum cannot go below " +
+        count +
+        ". No RSVPs were removed.";
     this.errors.set(errs);
     if (Object.keys(errs).length) return;
-    this.ev.set({ ...this.ev(), name: name, event_date: this.fDate(), place: place, max_guests: max });
+    this.ev.set({
+      ...this.ev(),
+      name: name,
+      event_date: this.fDate(),
+      place: place,
+      max_guests: max,
+    });
     this.editing.set(false);
-    this.toast.set('Details saved. The public RSVP page shows them now.');
+    this.toast.set("Details saved. The public RSVP page shows them now.");
   }
   cancelEvent() {
     const notified = this.confirmed();
-    this.ev.set({ ...this.ev(), status: 'cancelled' });
-    this.guests.set(this.guests().map(g => g.status === 'confirmed' ? { ...g, status: 'cancelled' } : g));
+    this.ev.set({ ...this.ev(), status: "cancelled" });
+    this.guests.set(
+      this.guests().map((g) => (g.status === "confirmed" ? { ...g, status: "cancelled" } : g)),
+    );
     this.emails.set([
-      ...notified.map((g, i) => ({ id: 'mc' + i, recipient: g.guest_email, email_type: 'event_cancelled', status: 'queued', error_detail: '', created_at: '11 Dec 2026, 16:40' })),
-      ...this.emails()
+      ...notified.map((g, i) => ({
+        id: "mc" + i,
+        recipient: g.guest_email,
+        email_type: "event_cancelled",
+        status: "queued",
+        error_detail: "",
+        created_at: "11 Dec 2026, 16:40",
+      })),
+      ...this.emails(),
     ]);
     this.confirmCancel.set(false);
-    this.toast.set('Event cancelled. Cancellation notices queued to ' + notified.length + ' guests, and the public page is closed.');
+    this.toast.set(
+      "Event cancelled. Cancellation notices queued to " +
+        notified.length +
+        " guests, and the public page is closed.",
+    );
   }
   removeGuest(g) {
-    this.guests.set(this.guests().map(x => x.id === g.id ? { ...x, status: 'removed' } : x));
-    this.emails.set([{ id: 'mr' + g.id, recipient: g.guest_email, email_type: 'guest_removed', status: 'queued', error_detail: '', created_at: '11 Dec 2026, 16:41' }, ...this.emails()]);
+    this.guests.set(this.guests().map((x) => (x.id === g.id ? { ...x, status: "removed" } : x)));
+    this.emails.set([
+      {
+        id: "mr" + g.id,
+        recipient: g.guest_email,
+        email_type: "guest_removed",
+        status: "queued",
+        error_detail: "",
+        created_at: "11 Dec 2026, 16:41",
+      },
+      ...this.emails(),
+    ]);
     this.removeId.set(null);
-    this.toast.set(g.guest_name + ' removed. A notice is on its way and the spot is free again, ' + this.spotsLeft() + ' now open.');
+    this.toast.set(
+      g.guest_name +
+        " removed. A notice is on its way and the spot is free again, " +
+        this.spotsLeft() +
+        " now open.",
+    );
   }
 }

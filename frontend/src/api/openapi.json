@@ -1,0 +1,227 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "rsvp angular flask",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/auth/signup": {
+      "post": {
+        "tags": [
+          "default"
+        ],
+        "summary": "Create an organiser account; rejects duplicate email and weak passwords.",
+        "operationId": "auth_post_auth_signup_auth_signup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "default"
+        ],
+        "summary": "Liveness probe, and the only view here that is not a stub.",
+        "operationId": "health_health_get",
+        "responses": {
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ValidationErrorModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SignupResponse": {
+        "title": "SignupResponse",
+        "required": [
+          "organiser_id",
+          "email",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "organiser_id": {
+            "title": "Organiser Id",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string",
+            "format": "email"
+          },
+          "session_token": {
+            "title": "Session Token",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "description": "Successful result of POST /auth/signup.\n\n`session_token` is set when the new account is signed in immediately; it is\nomitted (null) when the caller is instead directed to sign in separately."
+      },
+      "ErrorOut": {
+        "title": "ErrorOut",
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "description": "Body of every error response the API returns."
+      },
+      "SignupRequest": {
+        "title": "SignupRequest",
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "title": "Password",
+            "maxLength": 72,
+            "minLength": 8,
+            "type": "string",
+            "description": "Minimum 8 characters."
+          }
+        },
+        "description": "Body of POST /auth/signup."
+      },
+      "ValidationErrorModel": {
+        "title": "ValidationErrorModel",
+        "required": [
+          "type",
+          "loc",
+          "msg",
+          "input"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "title": "Error Type",
+            "type": "string",
+            "description": "A computer-readable identifier of the error type."
+          },
+          "loc": {
+            "title": "Location",
+            "type": "array",
+            "items": {},
+            "description": "The error's location as a list."
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string",
+            "description": "A human readable explanation of the error."
+          },
+          "input": {
+            "title": "Input",
+            "description": "The input provided for validation."
+          },
+          "url": {
+            "title": "URL",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The URL to further information about the error.",
+            "default": null
+          },
+          "ctx": {
+            "title": "Error context",
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An optional object which contains values required to render the error message.",
+            "default": null
+          }
+        }
+      }
+    },
+    "securitySchemes": null
+  }
+}

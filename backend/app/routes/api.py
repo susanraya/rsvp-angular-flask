@@ -1,0 +1,133 @@
+"""Views for API.
+
+Endpoints the approved API spec declares without naming a component that owns them.
+
+Every view is a stub returning a placeholder. The shape comes from the approved
+API spec; the behaviour does not exist yet.
+"""
+
+from flask_openapi3 import APIBlueprint
+from pydantic import BaseModel
+
+from app.stubs import not_implemented
+
+bp = APIBlueprint("api", __name__)
+
+
+@bp.post("/auth/login")
+def post_auth_login() -> dict[str, str]:
+    """Authenticate and issue an opaque session token in the body."""
+    return not_implemented("POST /auth/login")
+
+
+@bp.post("/auth/logout")
+def post_auth_logout() -> dict[str, str]:
+    """Revoke the current session token server-side."""
+    return not_implemented("POST /auth/logout")
+
+
+@bp.post("/auth/password-reset/request")
+def post_auth_password_reset_request() -> dict[str, str]:
+    """Send a time-limited reset link; always returns the same message to avoid disclosing
+    account existence."""
+    return not_implemented("POST /auth/password-reset/request")
+
+
+@bp.post("/auth/password-reset/confirm")
+def post_auth_password_reset_confirm() -> dict[str, str]:
+    """Set a new password using a valid, unused reset token; invalidates the token."""
+    return not_implemented("POST /auth/password-reset/confirm")
+
+
+@bp.post("/events")
+def post_events() -> dict[str, str]:
+    """Create an event owned by the caller and generate its public RSVP link."""
+    return not_implemented("POST /events")
+
+
+@bp.get("/events")
+def get_events() -> dict[str, str]:
+    """List only the caller's own events with confirmed counts."""
+    return not_implemented("GET /events")
+
+
+class GetEventsByIdPath(BaseModel):
+    id: str
+
+
+@bp.get("/events/<id>")
+def get_events_by_id(path: GetEventsByIdPath) -> dict[str, str]:
+    """Get one owned event with guest list and running count."""
+    return not_implemented("GET /events/{id}")
+
+
+class PatchEventsByIdPath(BaseModel):
+    id: str
+
+
+@bp.patch("/events/<id>")
+def patch_events_by_id(path: PatchEventsByIdPath) -> dict[str, str]:
+    """Edit an owned event; refuses a max below current confirmed count."""
+    return not_implemented("PATCH /events/{id}")
+
+
+class PostEventsByIdCancelPath(BaseModel):
+    id: str
+
+
+@bp.post("/events/<id>/cancel")
+def post_events_by_id_cancel(path: PostEventsByIdCancelPath) -> dict[str, str]:
+    """Cancel an owned event after confirmation; emails all confirmed guests."""
+    return not_implemented("POST /events/{id}/cancel")
+
+
+class GetEventsByIdGuestsCsvPath(BaseModel):
+    id: str
+
+
+@bp.get("/events/<id>/guests.csv")
+def get_events_by_id_guests_csv(path: GetEventsByIdGuestsCsvPath) -> dict[str, str]:
+    """Download the owned event's confirmed guest list as CSV (headers only if empty)."""
+    return not_implemented("GET /events/{id}/guests.csv")
+
+
+class DeleteEventsByIdGuestsByRsvpIdPath(BaseModel):
+    id: str
+    rsvp_id: str
+
+
+@bp.delete("/events/<id>/guests/<rsvp_id>")
+def delete_events_by_id_guests_by_rsvp_id(
+    path: DeleteEventsByIdGuestsByRsvpIdPath,
+) -> dict[str, str]:
+    """Remove a confirmed guest from an owned event, free the spot and email the guest."""
+    return not_implemented("DELETE /events/{id}/guests/{rsvp_id}")
+
+
+class GetPublicEventsByPublicTokenPath(BaseModel):
+    public_token: str
+
+
+@bp.get("/public/events/<public_token>")
+def get_public_events_by_public_token(path: GetPublicEventsByPublicTokenPath) -> dict[str, str]:
+    """Public event view for guests; shows unavailable if cancelled or missing."""
+    return not_implemented("GET /public/events/{public_token}")
+
+
+class PostPublicEventsByPublicTokenRsvpsPath(BaseModel):
+    public_token: str
+
+
+@bp.post("/public/events/<public_token>/rsvps")
+def post_public_events_by_public_token_rsvps(
+    path: PostPublicEventsByPublicTokenRsvpsPath,
+) -> dict[str, str]:
+    """Record a guest RSVP, enforcing capacity and per-event email uniqueness atomically, then
+    send a confirmation email."""
+    return not_implemented("POST /public/events/{public_token}/rsvps")
+
+
+@bp.post("/public/rsvps/cancel")
+def post_public_rsvps_cancel() -> dict[str, str]:
+    """Cancel an RSVP via its tokenised link, freeing the spot."""
+    return not_implemented("POST /public/rsvps/cancel")

@@ -1,8 +1,10 @@
 // @ts-nocheck -- generated from the approved design under its plain-JavaScript contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import { Component, signal, computed } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
+import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 import { ScreenBase } from "@/lib/screen-base";
 import { UI_KIT } from "@/lib/ui";
 const template = `
@@ -314,182 +316,280 @@ const template = `
   template,
 })
 export default class Screen extends ScreenBase {
-  tabs = [{ value: 'signin', label: 'Sign in' }, { value: 'signup', label: 'Create account' }];
-  tab = signal('signin');
-  view = signal('auth');
+  tabs = [
+    { value: "signin", label: "Sign in" },
+    { value: "signup", label: "Create account" },
+  ];
+  tab = signal("signin");
+  view = signal("auth");
 
-  email = signal('noor.haddad@tramlines.co.uk');
-  password = signal('');
+  email = signal("noor.haddad@tramlines.co.uk");
+  password = signal("");
   keepSignedIn = signal(false);
-  newEmail = signal('');
-  newPassword = signal('');
-  resetEmail = signal('');
-  resetPassword = signal('');
-  resetConfirm = signal('');
+  newEmail = signal("");
+  newPassword = signal("");
+  resetEmail = signal("");
+  resetPassword = signal("");
+  resetConfirm = signal("");
 
   errors = signal({});
-  formError = signal('');
-  duplicateEmail = signal('');
+  formError = signal("");
+  duplicateEmail = signal("");
   submitting = signal(false);
   showPassword = signal(false);
   sessionNotice = signal(true);
   linkExpired = signal(false);
-  createdEmail = signal('');
-  sentTo = signal('');
-  query = signal('');
+  createdEmail = signal("");
+  sentTo = signal("");
+  query = signal("");
 
-  registered = signal(['noor.haddad@tramlines.co.uk', 'ivo.petrov@kesselhaus.de', 'lena.marsh@dock9.nl']);
+  registered = signal([
+    "noor.haddad@tramlines.co.uk",
+    "ivo.petrov@kesselhaus.de",
+    "lena.marsh@dock9.nl",
+  ]);
 
   events = [
-    { id: 'ev-412', name: 'Tramlines Warm-Up Social', when: 'Thu 18 Dec, 19:30', place: 'The Leadmill, Sheffield', going: 48, max: 60, status: 'open', statusLabel: 'RSVPs open', icon: 'Check' },
-    { id: 'ev-409', name: 'Kesselhaus Winter Session', when: 'Fri 19 Dec, 21:00', place: 'Kesselhaus, Berlin', going: 120, max: 120, status: 'full', statusLabel: 'Full', icon: 'Users' },
-    { id: 'ev-418', name: 'Harbour Lights Supper Club', when: 'Sat 20 Dec, 18:00', place: 'Dock 9, Rotterdam', going: 36, max: 40, status: 'open', statusLabel: 'RSVPs open', icon: 'Check' },
-    { id: 'ev-421', name: 'Sunday Vinyl Club', when: 'Sun 21 Dec, 14:00', place: 'Cafe Ruiz, Lisbon', going: 9, max: 35, status: 'open', statusLabel: 'RSVPs open', icon: 'Check' },
-    { id: 'ev-399', name: 'Choir Rehearsal Open Night', when: 'Mon 22 Dec, 18:45', place: 'St Annes Hall, Sheffield', going: 16, max: 25, status: 'open', statusLabel: 'RSVPs open', icon: 'Check' },
-    { id: 'ev-388', name: 'Rooftop New Year Countdown', when: 'Wed 31 Dec, 22:00', place: 'Baggot Rooftop, Dublin', going: 0, max: 90, status: 'cancelled', statusLabel: 'Cancelled', icon: 'X' }
+    {
+      id: "ev-412",
+      name: "Tramlines Warm-Up Social",
+      when: "Thu 18 Dec, 19:30",
+      place: "The Leadmill, Sheffield",
+      going: 48,
+      max: 60,
+      status: "open",
+      statusLabel: "RSVPs open",
+      icon: "Check",
+    },
+    {
+      id: "ev-409",
+      name: "Kesselhaus Winter Session",
+      when: "Fri 19 Dec, 21:00",
+      place: "Kesselhaus, Berlin",
+      going: 120,
+      max: 120,
+      status: "full",
+      statusLabel: "Full",
+      icon: "Users",
+    },
+    {
+      id: "ev-418",
+      name: "Harbour Lights Supper Club",
+      when: "Sat 20 Dec, 18:00",
+      place: "Dock 9, Rotterdam",
+      going: 36,
+      max: 40,
+      status: "open",
+      statusLabel: "RSVPs open",
+      icon: "Check",
+    },
+    {
+      id: "ev-421",
+      name: "Sunday Vinyl Club",
+      when: "Sun 21 Dec, 14:00",
+      place: "Cafe Ruiz, Lisbon",
+      going: 9,
+      max: 35,
+      status: "open",
+      statusLabel: "RSVPs open",
+      icon: "Check",
+    },
+    {
+      id: "ev-399",
+      name: "Choir Rehearsal Open Night",
+      when: "Mon 22 Dec, 18:45",
+      place: "St Annes Hall, Sheffield",
+      going: 16,
+      max: 25,
+      status: "open",
+      statusLabel: "RSVPs open",
+      icon: "Check",
+    },
+    {
+      id: "ev-388",
+      name: "Rooftop New Year Countdown",
+      when: "Wed 31 Dec, 22:00",
+      place: "Baggot Rooftop, Dublin",
+      going: 0,
+      max: 90,
+      status: "cancelled",
+      statusLabel: "Cancelled",
+      icon: "X",
+    },
   ];
 
   shown = computed(() => {
     const q = this.query().trim().toLowerCase();
     if (!q) return this.events;
-    return this.events.filter((e) => (e.name + ' ' + e.place).toLowerCase().indexOf(q) > -1);
+    return this.events.filter((e) => (e.name + " " + e.place).toLowerCase().indexOf(q) > -1);
   });
 
-  sessionLine = computed(() => this.keepSignedIn()
-    ? 'This device stays signed in for 7 days unless you sign out.'
-    : 'Sessions end after 30 minutes of inactivity, and signing out ends them at once.');
+  sessionLine = computed(() =>
+    this.keepSignedIn()
+      ? "This device stays signed in for 7 days unless you sign out."
+      : "Sessions end after 30 minutes of inactivity, and signing out ends them at once.",
+  );
 
   liveStatus = computed(() => {
-    if (this.submitting()) return 'Working on it.';
+    if (this.submitting()) return "Working on it.";
     if (this.formError()) return this.formError();
-    if (this.view() === 'created') return 'Account created.';
-    if (this.view() === 'reset-sent') return 'Reset link sent if the account exists.';
-    if (this.view() === 'reset-done') return 'Password updated.';
-    return '';
+    if (this.view() === "created") return "Account created.";
+    if (this.view() === "reset-sent") return "Reset link sent if the account exists.";
+    if (this.view() === "reset-done") return "Password updated.";
+    return "";
   });
 
   tint(hex, alpha) {
-    const h = String(hex || '').replace('#', '');
+    const h = String(hex || "").replace("#", "");
     const full = h.length === 3 ? h[0] + h[0] + h[1] + h[1] + h[2] + h[2] : h;
     const n = parseInt(full, 16);
-    if (isNaN(n)) return 'transparent';
-    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
+    if (isNaN(n)) return "transparent";
+    return (
+      "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha + ")"
+    );
   }
 
   pct(ev) {
-    if (ev.status === 'cancelled' || !ev.max) return 0;
+    if (ev.status === "cancelled" || !ev.max) return 0;
     return Math.round((ev.going / ev.max) * 100);
   }
 
   isEmail(v) {
-    return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(String(v || '').trim());
+    return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(String(v || "").trim());
   }
 
   known(v) {
-    return this.registered().indexOf(String(v || '').trim().toLowerCase()) > -1;
+    return (
+      this.registered().indexOf(
+        String(v || "")
+          .trim()
+          .toLowerCase(),
+      ) > -1
+    );
   }
 
   signIn() {
     const e = {};
     const mail = this.email().trim();
-    if (!mail) e.email = 'Enter the email you signed up with.';
-    else if (!this.isEmail(mail)) e.email = 'That email is missing an @ or a domain.';
-    if (!this.password()) e.password = 'Enter your password.';
+    if (!mail) e.email = "Enter the email you signed up with.";
+    else if (!this.isEmail(mail)) e.email = "That email is missing an @ or a domain.";
+    if (!this.password()) e.password = "Enter your password.";
     this.errors.set(e);
-    this.formError.set('');
+    this.formError.set("");
     if (Object.keys(e).length) return;
     this.submitting.set(true);
     setTimeout(() => {
       this.submitting.set(false);
       if (this.known(mail) && this.password().length >= 10) {
-        this.navigate('events');
+        this.navigate("events");
       } else {
-        this.formError.set('Invalid email or password. Check both and try again, or reset your password.');
+        this.formError.set(
+          "Invalid email or password. Check both and try again, or reset your password.",
+        );
       }
     }, 700);
   }
 
-  signUp() {
+  async signUp() {
     const e = {};
     const mail = this.newEmail().trim();
-    if (!mail) e.newEmail = 'Enter an email we can send guest confirmations from.';
-    else if (!this.isEmail(mail)) e.newEmail = 'That email is missing an @ or a domain.';
+    if (!mail) e.newEmail = "Enter an email we can send guest confirmations from.";
+    else if (!this.isEmail(mail)) e.newEmail = "That email is missing an @ or a domain.";
     const pw = this.newPassword();
-    if (pw.length < 10) e.newPassword = 'Use at least 10 characters.';
-    else if (!/[0-9]/.test(pw)) e.newPassword = 'Add at least one number.';
+    if (pw.length < 10) e.newPassword = "Use at least 10 characters.";
+    else if (!/[0-9]/.test(pw)) e.newPassword = "Add at least one number.";
     this.errors.set(e);
-    this.duplicateEmail.set('');
+    this.duplicateEmail.set("");
+    this.formError.set("");
     if (Object.keys(e).length) return;
     this.submitting.set(true);
-    setTimeout(() => {
+    try {
+      const { data, error, response } = await api.POST("/auth/signup", {
+        body: { email: mail, password: pw },
+      });
       this.submitting.set(false);
-      if (this.known(mail)) {
-        this.errors.set({ newEmail: 'That email is already registered.' });
-        this.duplicateEmail.set(mail.toLowerCase());
+      if (error) {
+        if (response && response.status === 409) {
+          this.errors.set({ newEmail: "That email is already registered." });
+          this.duplicateEmail.set(mail.toLowerCase());
+        } else {
+          this.errors.set({
+            newPassword: error.message || "Use at least 10 characters, including one number.",
+          });
+        }
         return;
       }
-      this.registered.update((list) => list.concat([mail.toLowerCase()]));
-      this.createdEmail.set(mail.toLowerCase());
-      this.newPassword.set('');
-      this.view.set('created');
-    }, 700);
+      this.registered.update((list) => list.concat([data.email.toLowerCase()]));
+      this.newPassword.set("");
+      if (data.session_token) {
+        setSessionToken(data.session_token);
+        this.createdEmail.set(data.email.toLowerCase());
+        this.view.set("created");
+      } else {
+        this.goSignIn(data.email);
+        this.formError.set(data.message || "Account created. Sign in to continue.");
+      }
+    } catch {
+      this.submitting.set(false);
+      this.formError.set("Something went wrong creating your account. Please try again.");
+    }
   }
 
   startReset() {
     this.errors.set({});
-    this.formError.set('');
+    this.formError.set("");
     this.linkExpired.set(false);
     this.resetEmail.set(this.sentTo() || this.email());
-    this.view.set('reset-request');
+    this.view.set("reset-request");
   }
 
   requestReset() {
     const mail = this.resetEmail().trim();
     const e = {};
-    if (!mail) e.resetEmail = 'Enter the email on your account.';
-    else if (!this.isEmail(mail)) e.resetEmail = 'That email is missing an @ or a domain.';
+    if (!mail) e.resetEmail = "Enter the email on your account.";
+    else if (!this.isEmail(mail)) e.resetEmail = "That email is missing an @ or a domain.";
     this.errors.set(e);
     if (Object.keys(e).length) return;
     this.submitting.set(true);
     setTimeout(() => {
       this.submitting.set(false);
       this.sentTo.set(mail.toLowerCase());
-      this.view.set('reset-sent');
+      this.view.set("reset-sent");
     }, 700);
   }
 
   openResetLink() {
     this.errors.set({});
-    this.resetPassword.set('');
-    this.resetConfirm.set('');
+    this.resetPassword.set("");
+    this.resetConfirm.set("");
     this.linkExpired.set(false);
-    this.view.set('reset-confirm');
+    this.view.set("reset-confirm");
   }
 
   confirmReset() {
     const e = {};
     const pw = this.resetPassword();
-    if (pw.length < 10) e.resetPassword = 'Use at least 10 characters.';
-    else if (!/[0-9]/.test(pw)) e.resetPassword = 'Add at least one number.';
-    if (this.resetConfirm() !== pw) e.resetConfirm = 'Both passwords must match.';
+    if (pw.length < 10) e.resetPassword = "Use at least 10 characters.";
+    else if (!/[0-9]/.test(pw)) e.resetPassword = "Add at least one number.";
+    if (this.resetConfirm() !== pw) e.resetConfirm = "Both passwords must match.";
     this.errors.set(e);
     if (Object.keys(e).length) return;
     this.submitting.set(true);
     setTimeout(() => {
       this.submitting.set(false);
-      this.resetPassword.set('');
-      this.resetConfirm.set('');
-      this.view.set('reset-done');
+      this.resetPassword.set("");
+      this.resetConfirm.set("");
+      this.view.set("reset-done");
     }, 700);
   }
 
   goSignIn(mail) {
     this.errors.set({});
-    this.formError.set('');
-    this.duplicateEmail.set('');
-    this.password.set('');
+    this.formError.set("");
+    this.duplicateEmail.set("");
+    this.password.set("");
     if (mail) this.email.set(mail);
-    this.tab.set('signin');
-    this.view.set('auth');
+    this.tab.set("signin");
+    this.view.set("auth");
   }
 }
