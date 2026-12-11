@@ -233,16 +233,43 @@
         ],
         "summary": "Create an event owned by the caller and generate its public RSVP link.",
         "operationId": "api_post_events_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ValidationErrorModel"
-                  }
+                  "$ref": "#/components/schemas/ErrorOut"
                 }
               }
             }
@@ -679,6 +706,86 @@
           }
         },
         "description": "Successful result of POST /auth/logout."
+      },
+      "EventOut": {
+        "title": "EventOut",
+        "required": [
+          "id",
+          "organiser_id",
+          "name",
+          "date",
+          "place",
+          "max_guests",
+          "public_rsvp_link"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "organiser_id": {
+            "title": "Organiser Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string",
+            "format": "date-time"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "max_guests": {
+            "title": "Max Guests",
+            "type": "integer"
+          },
+          "public_rsvp_link": {
+            "title": "Public Rsvp Link",
+            "type": "string"
+          }
+        },
+        "description": "Successful result of POST /events: the created event, owned by the caller,\nwith its generated public RSVP link."
+      },
+      "EventCreateRequest": {
+        "title": "EventCreateRequest",
+        "required": [
+          "name",
+          "date",
+          "place",
+          "max_guests"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "minLength": 1,
+            "type": "string",
+            "description": "Required; blank is rejected."
+          },
+          "date": {
+            "title": "Date",
+            "type": "string",
+            "format": "date-time"
+          },
+          "place": {
+            "title": "Place",
+            "minLength": 1,
+            "type": "string",
+            "description": "Required; blank is rejected."
+          },
+          "max_guests": {
+            "title": "Max Guests",
+            "exclusiveMinimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "description": "Body of POST /events.\n\n`max_guests` must be a positive whole number; a non-numeric or non-positive\nvalue fails validation with a field-level message (AC-012)."
       },
       "ValidationErrorModel": {
         "title": "ValidationErrorModel",

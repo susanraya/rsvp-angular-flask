@@ -32,3 +32,6 @@ ruff format .
 
 `SESSION_INACTIVITY_MINUTES` controls how long an organiser's session stays valid
 without activity before it must log in again; it defaults to 30 when unset.
+
+`PUBLIC_BASE_URL` is the base URL an event's public, no-login RSVP link is built
+on; it defaults to `http://localhost:5173` (the frontend dev server) when unset.

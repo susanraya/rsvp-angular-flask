@@ -336,6 +336,56 @@ export interface components {
             /** Message */
             message: string;
         };
+        /**
+         * EventOut
+         * @description Successful result of POST /events: the created event, owned by the caller,
+         *     with its generated public RSVP link.
+         */
+        EventOut: {
+            /** Id */
+            id: string;
+            /** Organiser Id */
+            organiser_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Date
+             * Format: date-time
+             */
+            date: string;
+            /** Place */
+            place: string;
+            /** Max Guests */
+            max_guests: number;
+            /** Public Rsvp Link */
+            public_rsvp_link: string;
+        };
+        /**
+         * EventCreateRequest
+         * @description Body of POST /events.
+         *
+         *     `max_guests` must be a positive whole number; a non-numeric or non-positive
+         *     value fails validation with a field-level message (AC-012).
+         */
+        EventCreateRequest: {
+            /**
+             * Name
+             * @description Required; blank is rejected.
+             */
+            name: string;
+            /**
+             * Date
+             * Format: date-time
+             */
+            date: string;
+            /**
+             * Place
+             * @description Required; blank is rejected.
+             */
+            place: string;
+            /** Max Guests */
+            max_guests: number;
+        };
         /** ValidationErrorModel */
         ValidationErrorModel: {
             /**
@@ -571,15 +621,37 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventCreateRequest"];
+            };
+        };
         responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ValidationErrorModel"][];
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
         };

@@ -4,6 +4,8 @@ The shape here is the contract the generated frontend client and the integration
 tests are built from. Step 1 only: no logic, no database access.
 """
 
+from datetime import datetime
+
 from pydantic import BaseModel, EmailStr, Field
 
 
@@ -60,3 +62,29 @@ class ErrorOut(BaseModel):
 
     code: str
     message: str
+
+
+class EventCreateRequest(BaseModel):
+    """Body of POST /events.
+
+    `max_guests` must be a positive whole number; a non-numeric or non-positive
+    value fails validation with a field-level message (AC-012).
+    """
+
+    name: str = Field(min_length=1, description="Required; blank is rejected.")
+    date: datetime
+    place: str = Field(min_length=1, description="Required; blank is rejected.")
+    max_guests: int = Field(gt=0)
+
+
+class EventOut(BaseModel):
+    """Successful result of POST /events: the created event, owned by the caller,
+    with its generated public RSVP link."""
+
+    id: str
+    organiser_id: str
+    name: str
+    date: datetime
+    place: str
+    max_guests: int
+    public_rsvp_link: str

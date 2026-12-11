@@ -13,8 +13,21 @@ from pydantic import BaseModel
 from app.auth.service import InvalidCredentialsError, login_organiser
 from app.database import SessionLocal
 from app.errors import INVALID_CREDENTIALS, UNAUTHORIZED
-from app.schemas import ErrorOut, LoginRequest, LoginResponse, LogoutResponse
-from app.sessions.service import InvalidSessionError, extract_bearer_token, revoke_session
+from app.events.service import build_public_rsvp_link, create_event
+from app.schemas import (
+    ErrorOut,
+    EventCreateRequest,
+    EventOut,
+    LoginRequest,
+    LoginResponse,
+    LogoutResponse,
+)
+from app.sessions.service import (
+    InvalidSessionError,
+    authenticate_request,
+    extract_bearer_token,
+    revoke_session,
+)
 from app.stubs import not_implemented
 
 bp = APIBlueprint("api", __name__)
@@ -64,10 +77,35 @@ def post_auth_password_reset_confirm() -> dict[str, str]:
     return not_implemented("POST /auth/password-reset/confirm")
 
 
-@bp.post("/events")
-def post_events() -> dict[str, str]:
+@bp.post("/events", responses={201: EventOut, 401: ErrorOut, 422: ErrorOut})
+def post_events(body: EventCreateRequest):
     """Create an event owned by the caller and generate its public RSVP link."""
-    return not_implemented("POST /events")
+    with SessionLocal() as db:
+        try:
+            session = authenticate_request(db, request.headers.get("Authorization"))
+        except InvalidSessionError:
+            return UNAUTHORIZED, 401
+
+        event = create_event(
+            db,
+            organiser_id=session.organiser_id,
+            name=body.name,
+            date=body.date,
+            place=body.place,
+            max_guests=body.max_guests,
+        )
+
+        response = EventOut(
+            id=event.id,
+            organiser_id=event.organiser_id,
+            name=event.name,
+            date=event.date,
+            place=event.place,
+            max_guests=event.max_guests,
+            public_rsvp_link=build_public_rsvp_link(event.public_token),
+        )
+
+    return response.model_dump(), 201
 
 
 @bp.get("/events")

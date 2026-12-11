@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet, type Routes } from "@angula
 
 import SignInScreen from "@/screens/sign-in.component";
 import EventsScreen from "@/screens/events.component";
+import CreateEventScreen from "@/screens/create-event.component";
 import EventDetailScreen from "@/screens/event-detail.component";
 import PublicEventRsvpScreen from "@/screens/public-event-rsvp.component";
 import RsvpCancelScreen from "@/screens/rsvp-cancel.component";
@@ -28,6 +29,14 @@ import RsvpCancelScreen from "@/screens/rsvp-cancel.component";
             [class]="linkClass(link0.isActive)"
           >
             My events
+          </a>
+          <a
+            routerLink="/create-event"
+            routerLinkActive
+            #link1b="routerLinkActive"
+            [class]="linkClass(link1b.isActive)"
+          >
+            Create event
           </a>
           <a
             routerLink="/event-detail"
@@ -78,6 +87,7 @@ export const routes: Routes = [
     component: AppShellComponent,
     children: [
       { path: "events", component: EventsScreen },
+      { path: "create-event", component: CreateEventScreen },
       { path: "event-detail", component: EventDetailScreen },
       { path: "public-event-rsvp", component: PublicEventRsvpScreen },
       { path: "rsvp-cancel", component: RsvpCancelScreen },
