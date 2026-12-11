@@ -49,6 +49,36 @@ describe("My events: session guard", () => {
   });
 });
 
+describe("No-payment assurance", () => {
+  const forbidden =
+    /(?<!no )(?:charge|payment|credit card|subscription|checkout|price)|(?<!no )(?:billing|paid tier)|upgrade/i;
+
+  beforeEach(() => {
+    vi.mocked(api.POST).mockReset();
+    clearSessionToken();
+  });
+
+  it("[AC-038] shows no charge, payment, billing or paid-tier text on the my events dashboard", async () => {
+    setSessionToken(`session-${crypto.randomUUID()}`);
+
+    const { fixture } = setupWithGuardSpy();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).not.toMatch(forbidden);
+  });
+
+  it("[AC-038] shows no charge, payment, billing or paid-tier text when the create-event form is open", async () => {
+    setSessionToken(`session-${crypto.randomUUID()}`);
+
+    const { fixture } = setupWithGuardSpy();
+    const component = fixture.componentInstance;
+    component.toggleForm();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).not.toMatch(forbidden);
+  });
+});
+
 describe("My events: sign out", () => {
   beforeEach(() => {
     vi.mocked(api.POST).mockReset();

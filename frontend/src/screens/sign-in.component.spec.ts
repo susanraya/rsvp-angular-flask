@@ -103,6 +103,55 @@ describe("Organiser sign-in", () => {
   });
 });
 
+describe("No-payment assurance", () => {
+  const password = () => `pw-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}1`;
+  const forbidden =
+    /(?<!no )(?:charge|payment|credit card|subscription|checkout|price)|(?<!no )(?:billing|paid tier)|upgrade/i;
+
+  beforeEach(() => {
+    vi.mocked(api.POST).mockReset();
+    clearSessionToken();
+  });
+
+  it("[AC-038] shows no charge, payment, billing or paid-tier text on the sign-in tab", async () => {
+    const fixture = setup();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).not.toMatch(forbidden);
+  });
+
+  it("[AC-038] shows no charge, payment, billing or paid-tier text on the sign-up tab", async () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+    component.tab.set("signup");
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).not.toMatch(forbidden);
+  });
+
+  it("[AC-038] shows no charge, payment, billing or paid-tier text after signing up successfully", async () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+    component.tab.set("signup");
+    await fixture.whenStable();
+
+    const email = `new.${crypto.randomUUID()}@example.com`;
+    const pw = password();
+    vi.mocked(api.POST).mockResolvedValue({
+      data: { organiser_id: "org-1", email, session_token: "tok-1", message: "Account created." },
+      error: undefined,
+      response: { status: 201 },
+    });
+
+    component.newEmail.set(email);
+    component.newPassword.set(pw);
+    await component.signUp();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).not.toMatch(forbidden);
+  });
+});
+
 describe("Organiser sign-up", () => {
   const password = () => `pw-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}1`;
 
