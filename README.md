@@ -22,9 +22,13 @@ npm run format     # Prettier
 
 ```bash
 cd backend
+cp ../.env.example .env   # set SESSION_INACTIVITY_MINUTES (and DATABASE_URL in deployment)
 pip install -r requirements.txt
 flask --app app run --debug
 pytest
 ruff check .
 ruff format .
 ```
+
+`SESSION_INACTIVITY_MINUTES` controls how long an organiser's session stays valid
+without activity before it must log in again; it defaults to 30 when unset.

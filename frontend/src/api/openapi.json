@@ -116,8 +116,29 @@
           "default"
         ],
         "summary": "Revoke the current session token server-side.",
+        "description": "<br/>The token to revoke is the caller's own Authorization bearer, never a body field.",
         "operationId": "api_post_auth_logout_auth_logout_post",
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "content": {
@@ -644,6 +665,20 @@
           }
         },
         "description": "Body of POST /auth/login.\n\nNo format or length constraints: a malformed or empty email/password must still\nreach the service and come back as the same generic invalid-credentials error,\nnever a validation error that would hint at which field was wrong."
+      },
+      "LogoutResponse": {
+        "title": "LogoutResponse",
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "description": "Successful result of POST /auth/logout."
       },
       "ValidationErrorModel": {
         "title": "ValidationErrorModel",

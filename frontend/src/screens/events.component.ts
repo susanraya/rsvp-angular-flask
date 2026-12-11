@@ -3,6 +3,8 @@
 import { Component, signal, computed } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
+import { api } from "@/api/client";
+import { clearSessionToken, hasActiveSession } from "@/lib/api";
 import { ScreenBase } from "@/lib/screen-base";
 import { UI_KIT } from "@/lib/ui";
 const template = `
@@ -395,6 +397,15 @@ export default class Screen extends ScreenBase {
   syncedAt = signal("12:42");
   refreshCount = 0;
 
+  constructor() {
+    super();
+    // AC-010: a missing or expired session must never let the organiser reach this
+    // page; send them back to sign in before anything here renders for them.
+    if (!hasActiveSession()) {
+      this.navigate("sign-in");
+    }
+  }
+
   get line() {
     return "color-mix(in srgb, " + this.brand.primaryColor + " 16%, transparent)";
   }
@@ -557,8 +568,14 @@ export default class Screen extends ScreenBase {
     }, 700);
   }
 
-  confirmSignOut() {
+  async confirmSignOut() {
     this.signOutOpen.set(false);
+    try {
+      await api.POST("/auth/logout");
+    } catch {
+      // The session still ends locally even if the server could not be reached.
+    }
+    clearSessionToken();
     this.navigate("sign-in");
   }
 }

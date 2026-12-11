@@ -13,3 +13,8 @@ INVALID_CREDENTIALS = {
     "code": "INVALID_CREDENTIALS",
     "message": "Invalid email or password.",
 }
+
+UNAUTHORIZED = {
+    "code": "UNAUTHORIZED",
+    "message": "Session is missing, invalid, or expired. Please log in again.",
+}

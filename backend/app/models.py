@@ -29,7 +29,12 @@ class Organiser(Base):
 
 
 class Session(Base):
-    """An opaque session token issued to an organiser on successful login."""
+    """An opaque session token issued to an organiser on successful login.
+
+    `last_active_at` is touched on every call that validates the token, so expiry is
+    counted from the most recent activity rather than from login. `revoked_at` is set
+    once, on sign-out, so any later reuse of the token is rejected.
+    """
 
     __tablename__ = "sessions"
 
@@ -37,6 +42,8 @@ class Session(Base):
     token: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
     organiser_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    last_active_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
 
 
 __all__ = ["Base", "Organiser", "Session"]

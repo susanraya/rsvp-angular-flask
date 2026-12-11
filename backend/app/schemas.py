@@ -49,6 +49,12 @@ class LoginResponse(BaseModel):
     session_token: str
 
 
+class LogoutResponse(BaseModel):
+    """Successful result of POST /auth/logout."""
+
+    message: str
+
+
 class ErrorOut(BaseModel):
     """Body of every error response the API returns."""
 

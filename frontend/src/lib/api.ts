@@ -20,10 +20,25 @@ export const API_PROJECT_ID: string = import.meta.env.VITE_API_PROJECT_ID ?? "";
 // is no `localStorage`.
 const SESSION_TOKEN_KEY = "session_token";
 
+// How long a session may sit idle before it expires (AC-010, NFR-002). Matches the
+// 30-minute window the sign-in screen already tells the organiser about. Reading the
+// token counts as activity, so it slides forward on every call that still finds one.
+const SESSION_INACTIVITY_MS = 30 * 60 * 1000;
+const SESSION_EXPIRES_AT_KEY = "session_expires_at";
+
 export function getSessionToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(SESSION_TOKEN_KEY);
+    const token = window.localStorage.getItem(SESSION_TOKEN_KEY);
+    if (!token) return null;
+    const expiresAtRaw = window.localStorage.getItem(SESSION_EXPIRES_AT_KEY);
+    const expiresAt = expiresAtRaw === null ? null : Number(expiresAtRaw);
+    if (expiresAt !== null && Number.isFinite(expiresAt) && Date.now() >= expiresAt) {
+      clearSessionToken();
+      return null;
+    }
+    window.localStorage.setItem(SESSION_EXPIRES_AT_KEY, String(Date.now() + SESSION_INACTIVITY_MS));
+    return token;
   } catch {
     return null;
   }
@@ -33,6 +48,7 @@ export function setSessionToken(token: string): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(SESSION_TOKEN_KEY, token);
+    window.localStorage.setItem(SESSION_EXPIRES_AT_KEY, String(Date.now() + SESSION_INACTIVITY_MS));
   } catch {
     // Storage unavailable (private mode, quota): the session just won't persist.
   }
@@ -42,7 +58,14 @@ export function clearSessionToken(): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(SESSION_TOKEN_KEY);
+    window.localStorage.removeItem(SESSION_EXPIRES_AT_KEY);
   } catch {
     // Nothing to clear if storage was never reachable.
   }
+}
+
+// Whether there is a session that is present and has not expired (AC-010): the single
+// check organiser screens make before they let the organiser reach them.
+export function hasActiveSession(): boolean {
+  return getSessionToken() !== null;
 }

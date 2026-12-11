@@ -47,7 +47,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Revoke the current session token server-side. */
+        /**
+         * Revoke the current session token server-side.
+         * @description <br/>The token to revoke is the caller's own Authorization bearer, never a body field.
+         */
         post: operations["api_post_auth_logout_auth_logout_post"];
         delete?: never;
         options?: never;
@@ -325,6 +328,14 @@ export interface components {
             /** Password */
             password: string;
         };
+        /**
+         * LogoutResponse
+         * @description Successful result of POST /auth/logout.
+         */
+        LogoutResponse: {
+            /** Message */
+            message: string;
+        };
         /** ValidationErrorModel */
         ValidationErrorModel: {
             /**
@@ -464,6 +475,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogoutResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Unprocessable Entity */
             422: {
                 headers: {

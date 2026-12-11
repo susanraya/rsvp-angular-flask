@@ -6,13 +6,15 @@ Every view is a stub returning a placeholder. The shape comes from the approved
 API spec; the behaviour does not exist yet.
 """
 
+from flask import request
 from flask_openapi3 import APIBlueprint
 from pydantic import BaseModel
 
 from app.auth.service import InvalidCredentialsError, login_organiser
 from app.database import SessionLocal
-from app.errors import INVALID_CREDENTIALS
-from app.schemas import ErrorOut, LoginRequest, LoginResponse
+from app.errors import INVALID_CREDENTIALS, UNAUTHORIZED
+from app.schemas import ErrorOut, LoginRequest, LoginResponse, LogoutResponse
+from app.sessions.service import InvalidSessionError, extract_bearer_token, revoke_session
 from app.stubs import not_implemented
 
 bp = APIBlueprint("api", __name__)
@@ -32,10 +34,21 @@ def post_auth_login(body: LoginRequest):
     return response.model_dump(), 200
 
 
-@bp.post("/auth/logout")
-def post_auth_logout() -> dict[str, str]:
-    """Revoke the current session token server-side."""
-    return not_implemented("POST /auth/logout")
+@bp.post("/auth/logout", responses={200: LogoutResponse, 401: ErrorOut})
+def post_auth_logout():
+    """Revoke the current session token server-side.
+
+    The token to revoke is the caller's own Authorization bearer, never a body field.
+    """
+    token = extract_bearer_token(request.headers.get("Authorization"))
+
+    with SessionLocal() as db:
+        try:
+            revoke_session(db, token)
+        except InvalidSessionError:
+            return UNAUTHORIZED, 401
+
+    return LogoutResponse(message="Signed out.").model_dump(), 200
 
 
 @bp.post("/auth/password-reset/request")

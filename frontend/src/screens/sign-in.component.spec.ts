@@ -50,6 +50,33 @@ describe("Organiser sign-in", () => {
     expect(navigateSpy).toHaveBeenCalled();
   });
 
+  it("[AC-009] requires a fresh login after a sign-out cleared the session", async () => {
+    clearSessionToken();
+    expect(getSessionToken()).toBeNull();
+
+    const fixture = setup();
+    const component = fixture.componentInstance;
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, "navigateByUrl");
+
+    const email = `organiser.${crypto.randomUUID()}@example.com`;
+    const pw = password();
+    const token = `session-${crypto.randomUUID()}`;
+    vi.mocked(api.POST).mockResolvedValue({
+      data: { session_token: token },
+      error: undefined,
+      response: { status: 200 },
+    });
+
+    component.email.set(email);
+    component.password.set(pw);
+    await component.signIn();
+    await fixture.whenStable();
+
+    expect(getSessionToken()).toBe(token);
+    expect(navigateSpy).toHaveBeenCalled();
+  });
+
   it("[AC-005] shows the generic invalid email or password message and does not sign in on bad credentials", async () => {
     const fixture = setup();
     const component = fixture.componentInstance;
