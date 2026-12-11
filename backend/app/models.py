@@ -61,4 +61,27 @@ class Event(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
 
-__all__ = ["Base", "Event", "Organiser", "Session"]
+class EmailLog(Base):
+    """A record of one attempt to send an outbound email -- confirmation,
+    cancellation or guest-removal notification -- through the configured
+    transactional email provider.
+
+    A row is written for every attempt, success or failure, so a failed send is
+    visible to the organiser without ever blocking the action that triggered it
+    (AC-040, NFR-008). `channel` is always "email": no SMS or other channel is
+    ever used (AC-039).
+    """
+
+    __tablename__ = "email_log"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    event_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    recipient_email: Mapped[str] = mapped_column(String(320), nullable=False)
+    email_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    channel: Mapped[str] = mapped_column(String(16), nullable=False, default="email")
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    failure_reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+__all__ = ["Base", "EmailLog", "Event", "Organiser", "Session"]

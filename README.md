@@ -35,3 +35,12 @@ without activity before it must log in again; it defaults to 30 when unset.
 
 `PUBLIC_BASE_URL` is the base URL an event's public, no-login RSVP link is built
 on; it defaults to `http://localhost:5173` (the frontend dev server) when unset.
+
+`SENDGRID_API_KEY` is the API key for the transactional email provider
+(SendGrid) that sends every confirmation, cancellation and guest-removal
+notification email. It ships as the placeholder `<transactional-email-api-key>`;
+set it to a real key to send email for real. A missing or invalid key, or an
+unavailable provider, never blocks the action that needed the email -- the
+failed send is only logged to `email_log` for the organiser's visibility.
+`EMAIL_FROM_ADDRESS` is the address that email is sent from; it defaults to
+`no-reply@example.com` when unset.
