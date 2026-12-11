@@ -1,5 +1,5 @@
 // @ts-nocheck -- generated from the approved design under its plain-JavaScript contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import { Component, signal, computed } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
@@ -272,34 +272,34 @@ const template = `
   template,
 })
 export default class Screen extends ScreenBase {
-  hair = 'rgba(252, 250, 251, 0.16)';
-  muted = 'rgba(252, 250, 251, 0.70)';
-  surface = 'rgba(252, 250, 251, 0.04)';
-  accentTint = 'rgba(200, 16, 46, 0.18)';
+  hair = "rgba(252, 250, 251, 0.16)";
+  muted = "rgba(252, 250, 251, 0.70)";
+  surface = "rgba(252, 250, 251, 0.04)";
+  accentTint = "rgba(200, 16, 46, 0.18)";
 
   guest = {
-    name: 'Marta Ellinger',
-    email: 'marta.ellinger@posteo.de',
-    rsvpDate: '4 December 2026'
+    name: "Marta Ellinger",
+    email: "marta.ellinger@posteo.de",
+    rsvpDate: "4 December 2026",
   };
 
   event = {
-    name: 'Riverside Supper Club: Winter Session',
-    date: 'Saturday 20 December 2026, 19:30',
-    place: 'Kabinett, Rua da Boavista 42, Lisbon',
-    host: 'Riverside Supper Club'
+    name: "Riverside Supper Club: Winter Session",
+    date: "Saturday 20 December 2026, 19:30",
+    place: "Kabinett, Rua da Boavista 42, Lisbon",
+    host: "Riverside Supper Club",
   };
 
   maxGuests = 45;
   spotsTaken = signal(38);
-  state = signal('ready');
+  state = signal("ready");
   revealed = signal(false);
 
   previews = [
-    { key: 'ready', label: 'Confirmed RSVP' },
-    { key: 'loading', label: 'Checking the link' },
-    { key: 'invalid', label: 'Used or expired link' },
-    { key: 'error', label: 'Server did not answer' }
+    { key: "ready", label: "Confirmed RSVP" },
+    { key: "loading", label: "Checking the link" },
+    { key: "invalid", label: "Used or expired link" },
+    { key: "error", label: "Server did not answer" },
   ];
 
   spotsLeft = computed(() => this.maxGuests - this.spotsTaken());
@@ -307,38 +307,39 @@ export default class Screen extends ScreenBase {
 
   isPreviewed(key) {
     const s = this.state();
-    if (key === 'ready') return s === 'ready' || s === 'confirm' || s === 'submitting' || s === 'done';
+    if (key === "ready")
+      return s === "ready" || s === "confirm" || s === "submitting" || s === "done";
     return s === key;
   }
 
   askToCancel() {
-    this.state.set('confirm');
+    this.state.set("confirm");
     setTimeout(() => {
-      const el = document.getElementById('confirm-yes');
+      const el = document.getElementById("confirm-yes");
       if (el) el.focus();
     }, 0);
   }
 
   keepSpot() {
-    this.state.set('ready');
+    this.state.set("ready");
   }
 
   retry() {
-    this.state.set('confirm');
+    this.state.set("confirm");
   }
 
   confirmCancel() {
-    this.state.set('submitting');
+    this.state.set("submitting");
     setTimeout(() => {
       this.spotsTaken.set(this.spotsTaken() - 1);
       this.revealed.set(false);
-      this.state.set('done');
+      this.state.set("done");
       setTimeout(() => this.revealed.set(true), 30);
     }, 900);
   }
 
   preview(key) {
-    if (key === 'ready') {
+    if (key === "ready") {
       this.spotsTaken.set(38);
     }
     this.state.set(key);
